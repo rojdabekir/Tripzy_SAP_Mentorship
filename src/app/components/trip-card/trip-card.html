@@ -1,0 +1,47 @@
+<article
+  class="relative flex min-h-50 w-full flex-col gap-2.5 rounded-[10px] bg-sidebar bg-cover bg-center bg-no-repeat px-2.5 py-2 shadow-md transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+  [style.background-image]="backgroundImage()"
+>
+  <div class="flex items-start justify-between">
+    <p class="flex h-5 w-20 items-center justify-center rounded-2xl bg-black/50 text-sm text-white">
+      {{ destination().duration }}
+    </p>
+  </div>
+
+  <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+    <p
+      class="flex h-5 w-7.5 items-center justify-center rounded-2xl bg-black/50 text-sm text-white"
+    >
+      {{ destination().budget }}
+    </p>
+
+    <button
+      type="button"
+      class="flex size-5.5 items-center justify-center text-black transition duration-200 hover:scale-110"
+      [class.text-favorite]="destination().favorite"
+      [attr.aria-label]="destination().favorite ? 'Remove from favourites' : 'Add to favourites'"
+      [attr.aria-pressed]="destination().favorite"
+      (click)="favoriteToggled.emit(destination().id)"
+    >
+      <svg
+        class="size-5.5 stroke-current"
+        [class.fill-favorite]="destination().favorite"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path
+          d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"
+        />
+      </svg>
+    </button>
+  </div>
+
+  <h3 class="mt-7.5 text-xl font-bold text-white text-shadow-md">{{ destination().city }}</h3>
+  <h4 class="text-white text-shadow-md">{{ destination().country }}</h4>
+
+  <button type="button" class="btn-accent mt-5 mb-2.5 h-7.5 w-37.5 px-2 shadow-md">
+    Create this trip
+  </button>
+</article>

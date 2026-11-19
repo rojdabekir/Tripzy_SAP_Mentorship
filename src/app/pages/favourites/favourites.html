@@ -1,0 +1,34 @@
+<article class="flex flex-col gap-6 p-4 sm:p-8">
+  <section class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="font-pacifico text-3xl font-bold text-sidebar sm:text-4xl mb-5">My favourites</h1>
+      <p>Find all your saved travel templates</p>
+    </div>
+
+    <button type="button" class="btn-accent h-9 shrink-0 px-3">Create trip</button>
+  </section>
+
+  <section
+    class="max-h-162.5 overflow-x-hidden overflow-y-auto rounded-[10px] p-4 sm:p-7 shadow-[0_0_10px_rgba(0,0,0,0.3)]"
+  >
+    @if (store.favorites().length) {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        @for (destination of store.favorites(); track destination.id) {
+          <app-trip-card
+            [destination]="destination"
+            (favoriteToggled)="store.toggleFavorite($event)"
+          />
+        }
+      </div>
+    } @else {
+      <div class="flex flex-col items-center gap-3 py-12 text-center">
+        <i class="bi bi-heart text-5xl text-primary"></i>
+        <p class="text-lg font-bold">You have no favourites yet</p>
+        <p class="text-slate-500">Tap the heart on any destination to save it here.</p>
+        <a routerLink="/explore" class="btn-accent flex h-9 items-center px-4">
+          Explore destinations
+        </a>
+      </div>
+    }
+  </section>
+</article>

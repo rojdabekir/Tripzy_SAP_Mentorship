@@ -1,0 +1,88 @@
+<article
+  class="relative flex h-120 w-full flex-col gap-1.5 rounded-2xl bg-sidebar bg-cover bg-center bg-no-repeat p-4 font-bold text-white shadow-md"
+  [style.background-image]="backgroundImage()"
+>
+  <span
+    class="absolute top-4 right-4 rounded-2xl px-3 py-0.5 text-sm shadow-md"
+    [class]="status().classes"
+  >
+    {{ status().label }}
+  </span>
+
+  <img
+    [src]="trip().flag"
+    [alt]="trip().country + ' flag'"
+    class="mb-5 h-12.5 w-15 rounded-[10px] bg-white/30 p-0.75"
+  />
+
+  <h2 class="text-2xl text-shadow-md">{{ trip().city }}</h2>
+  <p class="text-shadow-md">{{ trip().country }}</p>
+
+  <div class="my-5 flex items-center justify-between gap-1.5">
+    <div class="flex flex-1 flex-col items-center rounded-[10px] bg-white/30 p-0.75">
+      <p>{{ days() }}</p>
+      <p>days</p>
+    </div>
+    <div class="flex flex-1 flex-col items-center rounded-[10px] bg-white/30 p-0.75">
+      <p>{{ trip().people }}</p>
+      <p>people</p>
+    </div>
+    <div class="flex flex-1 flex-col items-center rounded-[10px] bg-white/30 p-0.75">
+      <p>{{ trip().budget }}</p>
+      <p>{{ budgetLabel() }}</p>
+    </div>
+  </div>
+
+  <div class="mb-2.5 flex items-center gap-2 rounded-2xl bg-white/30 p-1.5">
+    <i class="bi bi-calendar-event-fill"></i>
+    <p>{{ trip().startDate | date: 'dd MMM yyyy' }}</p>
+    <i class="bi bi-arrow-right"></i>
+    <p>{{ trip().endDate | date: 'dd MMM yyyy' }}</p>
+  </div>
+
+  <div class="flex flex-wrap gap-1">
+    @for (tag of trip().tags; track tag) {
+      <p class="flex-1 rounded-2xl bg-white/30 px-2 py-0.5 text-center">{{ tag }}</p>
+    }
+  </div>
+
+  <hr class="my-1 border-white/40" />
+
+  <div class="flex justify-between">
+    <div class="flex items-center gap-1">
+      <i class="bi bi-geo-alt-fill"></i>
+      <p>From {{ trip().from }}</p>
+    </div>
+    <div class="flex items-center gap-1">
+      <i [class]="'bi ' + trip().transport.icon"></i>
+      <p>{{ trip().transport.label }}</p>
+    </div>
+  </div>
+
+  <div class="mt-auto flex items-center justify-between">
+    <button
+      type="button"
+      class="h-10 w-37.5 rounded-2xl bg-white/30 transition-transform hover:scale-105"
+    >
+      Open this trip
+    </button>
+
+    <div class="flex gap-1.5">
+      <button
+        type="button"
+        class="size-10 rounded-2xl bg-white/30 text-xl transition-transform hover:scale-105"
+        aria-label="Edit trip"
+      >
+        <i class="bi bi-pencil-square"></i>
+      </button>
+      <button
+        type="button"
+        class="size-10 rounded-2xl bg-white/30 text-xl transition-transform hover:scale-105"
+        aria-label="Delete trip"
+        (click)="deleted.emit(trip().id)"
+      >
+        <i class="bi bi-trash-fill"></i>
+      </button>
+    </div>
+  </div>
+</article>

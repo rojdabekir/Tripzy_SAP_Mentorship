@@ -1,0 +1,50 @@
+@layer components {
+  .btn-primary {
+    @apply rounded-2xl bg-primary px-4 py-2 font-bold text-white shadow-md transition-transform hover:scale-105;
+  }
+
+  .form-field {
+    @apply flex flex-col gap-1;
+  }
+
+  .form-input {
+    @apply h-9 w-full rounded border-2 border-primary px-2 outline-none focus:ring-2 focus:ring-primary/40;
+  }
+
+  .btn-form {
+    @apply h-9 w-full rounded bg-primary font-bold text-white shadow-md transition-transform hover:scale-105;
+  }
+
+  .btn-outline {
+    @apply h-9 w-full rounded border-2 border-primary font-bold text-ink transition-colors hover:bg-primary hover:text-white;
+  }
+
+  .auth-title {
+    @apply text-2xl font-bold text-primary text-shadow-md;
+  }
+
+  .auth-text {
+    @apply font-bold text-ink;
+  }
+
+  .btn-accent {
+    @apply rounded-2xl bg-primary font-bold text-ink transition-colors duration-200 hover:bg-sidebar hover:text-ink-muted;
+  }
+
+  /*sidebar */
+  .nav-link {
+    @apply flex items-center gap-2 rounded-[10px] px-2.5 py-2 font-bold text-ink-muted transition-colors duration-200 hover:bg-primary hover:text-ink;
+  }
+
+  .nav-link i {
+    @apply text-3xl text-white;
+  }
+
+  .nav-link.active {
+    @apply bg-primary text-ink;
+  }
+
+  .nav-link.active i {
+    @apply text-black;
+  }
+}

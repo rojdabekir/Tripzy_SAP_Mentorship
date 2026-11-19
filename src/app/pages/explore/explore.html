@@ -1,0 +1,72 @@
+<article class="flex flex-col gap-10 p-4 sm:p-8">
+  <!-- Търсене и Create trip -->
+  <section class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <form role="search" class="relative flex-1 sm:max-w-md" (submit)="$event.preventDefault()">
+      <input
+        type="search"
+        class="h-9 w-full rounded-2xl border border-slate-500 pr-10 pl-3"
+        placeholder="Search for destination"
+        [value]="query()"
+        (input)="onSearch($event)"
+      />
+      <button
+        type="submit"
+        class="absolute top-1/2 right-3 -translate-y-1/2 text-xl text-slate-600 transition-colors hover:text-primary"
+        aria-label="Search"
+      >
+        <i class="bi bi-search"></i>
+      </button>
+    </form>
+    <button type="button" class="btn-accent h-9 self-end px-3 sm:self-auto">Create trip</button>
+  </section>
+
+  <!-- Travel inspirations -->
+  <section class="flex flex-col gap-5">
+    <div class="flex items-center gap-3">
+      <i class="bi bi-stars self-start text-3xl"></i>
+      <div>
+        <h2 class="text-2xl font-bold">Travel inspirations</h2>
+        <p class="text-slate-500">Ready to go ideas</p>
+      </div>
+
+      @if (!query()) {
+        <button
+          type="button"
+          class="btn-accent ml-auto h-8 px-3 text-sm sm:text-base"
+          (click)="showAll.update((value) => !value)"
+        >
+          {{ showAll() ? 'Show less' : 'Show all' }}
+        </button>
+      }
+    </div>
+
+    @if (inspirations().length) {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        @for (destination of inspirations(); track destination.id) {
+          <app-trip-card
+            [destination]="destination"
+            (favoriteToggled)="store.toggleFavorite($event)"
+          />
+        }
+      </div>
+    } @else {
+      <p class="text-slate-500">No destinations found for "{{ query() }}".</p>
+    }
+  </section>
+
+  <!-- Flights, Accommodation, Car Rental -->
+  @for (category of categories; track category.title) {
+    <section class="flex flex-col gap-5">
+      <div class="flex items-center gap-3">
+        <i [class]="'bi text-3xl ' + category.icon"></i>
+        <h2 class="text-2xl font-bold">{{ category.title }}</h2>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        @for (service of category.services; track service.name) {
+          <app-service-card [service]="service" />
+        }
+      </div>
+    </section>
+  }
+</article>

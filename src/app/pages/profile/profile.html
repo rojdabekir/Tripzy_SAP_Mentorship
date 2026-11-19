@@ -1,0 +1,45 @@
+<article class="flex flex-col gap-6 p-4 sm:p-8">
+  <section class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+    @for (stat of stats(); track stat.label) {
+      <div
+        class="flex flex-col items-start rounded-[10px] px-2.5 py-2 shadow-[0_0_10px_rgba(0,0,0,0.3)]"
+      >
+        <i [class]="'bi text-2xl text-primary ' + stat.icon"></i>
+        <h2 class="text-2xl font-bold">{{ stat.value }}</h2>
+        <p>{{ stat.label }}</p>
+      </div>
+    }
+  </section>
+
+  <section
+    class="flex w-full max-w-132.5 flex-col gap-4 rounded-[10px] px-4 py-3 shadow-[0_0_10px_rgba(0,0,0,0.3)]"
+  >
+    <h2 class="text-lg font-bold">Your next adventure</h2>
+
+    @if (nextTrip(); as trip) {
+      <div class="flex flex-col gap-4 sm:flex-row">
+        <img
+          [src]="trip.image"
+          [alt]="trip.city + ' picture'"
+          class="h-48 w-full rounded-[10px] object-cover object-center sm:h-65 sm:w-50 sm:shrink-0"
+        />
+
+        <div class="flex flex-col gap-2.5">
+          <h3 class="text-xl font-bold">{{ trip.city }}, {{ trip.country }}</h3>
+          <p>{{ trip.startDate | date: 'd MMM' }} – {{ trip.endDate | date: 'd MMM yyyy' }}</p>
+          <p class="font-bold text-primary">{{ countdown() }}</p>
+
+          <a routerLink="/my-trips" class="btn-accent flex h-8 w-fit items-center gap-1 px-4">
+            View trip
+            <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    } @else {
+      <div class="flex flex-col items-start gap-3 py-4">
+        <p class="text-slate-500">You have no upcoming trips yet.</p>
+        <a routerLink="/my-trips" class="btn-accent flex h-8 items-center px-4">Go to My trips</a>
+      </div>
+    }
+  </section>
+</article>

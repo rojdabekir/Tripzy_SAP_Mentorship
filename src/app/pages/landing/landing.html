@@ -1,0 +1,70 @@
+<main
+  class="flex min-h-screen items-center justify-center bg-linear-to-r from-primary to-sidebar p-4"
+>
+  <article
+    class="flex min-h-[80vh] w-full max-w-[1600px] flex-col gap-8 rounded-md bg-white py-6 shadow-lg sm:px-10"
+  >
+    <header class="flex items-center justify-between">
+      <img
+        src="/logos/tripzy_app_logo_dark_blue.png"
+        alt="Tripzy logo"
+        class="size-24 sm:size-36"
+      />
+      <div class="flex gap-2">
+        <button type="button" class="btn-primary" (click)="openModal('login')">Login</button>
+        <button type="button" class="btn-primary" (click)="openModal('register')">Register</button>
+      </div>
+    </header>
+
+    <section class="flex flex-col items-center gap-5 lg:flex-row">
+      <div class="flex flex-col gap-4 lg:w-1/2">
+        <h1
+          class="font-pacifico text-4xl font-bold text-primary drop-shadow-lg sm:text-5xl lg:text-7xl"
+        >
+          Your next adventure starts here
+        </h1>
+        <p class="text-lg font-bold text-ink">
+          Discover destinations, plan your trips and keep all your travel ideas in one place.
+        </p>
+        <button
+          type="button"
+          class="btn-primary flex w-fit items-center gap-2 text-lg"
+          (click)="openModal('register')"
+        >
+          Free sign up
+          <i class="bi bi-arrow-bar-right"></i>
+        </button>
+      </div>
+
+      <div class="flex min-w-0 flex-1 items-center justify-center">
+        <dotlottie-wc
+          src="/animations/plane_around_world.json"
+          autoplay
+          loop
+          class="block h-72 w-full max-w-xl sm:h-96 lg:h-[500px]"
+        ></dotlottie-wc>
+      </div>
+    </section>
+  </article>
+</main>
+
+@if (isModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 animate-fade-in bg-sidebar/65" (click)="closeModal()"></div>
+
+    <div
+      class="relative max-h-[90vh] w-full max-w-135 animate-modal-in overflow-y-auto rounded-[20px] bg-white p-6 pt-12 shadow-xl sm:p-8 sm:pt-12"
+    >
+      <button
+        type="button"
+        class="absolute right-3 top-3 h-8 w-8 rounded border-2 border-primary font-bold transition-colors hover:bg-primary hover:text-white"
+        aria-label="Close"
+        (click)="closeModal()"
+      >
+        &times;
+      </button>
+
+      <app-login-form [(formType)]="formType" />
+    </div>
+  </div>
+}

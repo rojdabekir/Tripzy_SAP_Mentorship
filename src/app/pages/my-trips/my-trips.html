@@ -1,0 +1,42 @@
+<article class="flex flex-col gap-6 p-4 sm:p-8">
+  <section class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="mb-5 font-pacifico text-3xl font-bold text-sidebar sm:text-4xl">My trips</h1>
+      <p>Create and find all your travel projects</p>
+    </div>
+
+    <button type="button" class="btn-accent h-9 shrink-0 px-3">Create trip</button>
+  </section>
+
+  <nav aria-label="Filter trips" class="flex flex-wrap gap-2">
+    @for (tab of tabs; track tab.value) {
+      <button
+        type="button"
+        class="h-9 rounded-2xl px-4 font-bold transition-colors"
+        [class]="filter() === tab.value ? 'bg-primary text-ink' : 'bg-mist hover:bg-slate-200'"
+        [attr.aria-pressed]="filter() === tab.value"
+        (click)="filter.set(tab.value)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </nav>
+
+  <section
+    class="max-h-162.5 overflow-x-hidden overflow-y-auto rounded-[10px] p-4 shadow-[0_0_10px_rgba(0,0,0,0.3)] sm:p-7"
+  >
+    @if (visibleTrips().length) {
+      <div class="grid grid-cols-[repeat(auto-fill,360px)] justify-center gap-6 sm:justify-start">
+        @for (trip of visibleTrips(); track trip.id) {
+          <app-my-trip-card [trip]="trip" (deleted)="deleteTrip($event)" />
+        }
+      </div>
+    } @else {
+      <div class="flex flex-col items-center gap-3 py-12 text-center">
+        <i class="bi bi-luggage-fill text-5xl text-primary"></i>
+        <p class="text-lg font-bold">No trips here yet</p>
+        <p class="text-slate-500">Trips that match this filter will appear here.</p>
+      </div>
+    }
+  </section>
+</article>

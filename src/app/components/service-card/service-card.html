@@ -1,0 +1,22 @@
+<article
+  class="flex h-48 w-full flex-col gap-2.5 rounded-[10px] bg-sidebar bg-cover bg-center bg-no-repeat px-2 py-1.5 shadow-md transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+  [style.background-image]="backgroundImage()"
+>
+  <span class="mt-1 flex self-start rounded-[10px] bg-white px-1 py-0.5 text-2xl">
+    <i [class]="'bi ' + service().icon"></i>
+  </span>
+
+  <h3 class="font-bold text-white text-shadow-md">{{ service().name }}</h3>
+  <p class="line-clamp-2 text-white text-shadow-md" [title]="service().description">
+    {{ service().description }}
+  </p>
+
+  <a
+    [href]="service().url"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="btn-accent mt-auto mb-2.5 ml-1 flex h-7.5 w-15 items-center justify-center text-sm shadow-md"
+  >
+    Open
+  </a>
+</article>

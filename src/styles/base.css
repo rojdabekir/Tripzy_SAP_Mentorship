@@ -1,0 +1,9 @@
+@layer base {
+    body {
+        @apply min-h-screen bg-white font-sans text-ink;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}

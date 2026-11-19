@@ -1,0 +1,23 @@
+<div class="flex items-center gap-4 sm:gap-5">
+  <img
+    [src]="user().avatar"
+    alt="Profile picture"
+    class="size-16 shrink-0 rounded-full object-cover object-center sm:size-25"
+  />
+
+  <div class="min-w-0">
+    <h1 class="truncate text-xl font-bold text-white sm:text-3xl">
+      Hello, {{ user().firstName }}!
+    </h1>
+    <p class="truncate text-white sm:text-lg">{{ user().email }}</p>
+    <p class="text-white sm:text-lg">{{ user().bio }}</p>
+  </div>
+
+  <button
+    type="button"
+    class="ml-auto flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-primary text-lg text-black transition-transform hover:scale-110"
+    aria-label="Edit profile"
+  >
+    <i class="bi bi-pencil-square"></i>
+  </button>
+</div>

@@ -25,7 +25,13 @@
   <section
     class="max-h-162.5 overflow-x-hidden overflow-y-auto rounded-[10px] p-4 shadow-[0_0_10px_rgba(0,0,0,0.3)] sm:p-7"
   >
-    @if (visibleTrips().length) {
+    @if (store.loading()) {
+      <p class="text-slate-500">Loading destinations…</p>
+    } @else if (store.error()) {
+      <p class="font-bold text-red-600">
+        Could not reach the server. Is <code>npm run api</code> running?
+      </p>
+    } @else if (visibleTrips().length) {
       <div class="grid grid-cols-[repeat(auto-fill,360px)] justify-center gap-6 sm:justify-start">
         @for (trip of visibleTrips(); track trip.id) {
           <app-my-trip-card [trip]="trip" (deleted)="deleteTrip($event)" />

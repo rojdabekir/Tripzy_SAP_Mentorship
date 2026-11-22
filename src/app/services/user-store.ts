@@ -1,16 +1,22 @@
-import { Service, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Service, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { API_URL } from '../api';
 import { User } from '../models/user';
-
 @Service()
 export class UserStore {
-  // Примерни данни. По-късно ще се попълват от формата за вход и регистрация
-  private readonly state = signal<User>({
-    firstName: 'Rozhda',
-    lastName: 'Traveler',
-    email: 'roz@example.com',
-    bio: 'Travel enthusiast',
-    avatar: '/avatars/default.png',
-  });
+  private http = inject(HttpClient);
 
+  private readonly state = signal<User | null>(null);
   readonly user = this.state.asReadonly();
+
+  constructor() {
+    this.load();
+  }
+
+  private async load() {
+    try {
+      this.state.set(await firstValueFrom(this.http.get<User>(`${API_URL}/user`)));
+    } catch {}
+  }
 }

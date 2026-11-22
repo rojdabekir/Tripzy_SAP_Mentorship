@@ -10,23 +10,28 @@ import { DestinationStore } from '../../services/destination-store';
   templateUrl: './home.html',
 })
 export class Home {
-  store = inject(DestinationStore);
-  private popularIds = this.pickRandomIds(8);
+  readonly store = inject(DestinationStore);
+
+  private allIds = computed(() => this.store.destinations().map((d) => d.id), {
+    equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]),
+  });
+
+  private popularIds = computed(() => this.shuffle(this.allIds()).slice(0, 8));
 
   popular = computed(() => {
     const all = this.store.destinations();
-    return this.popularIds.map((id) => all.find((d) => d.id === id)).filter((d) => d !== undefined);
+    return this.popularIds()
+      .map((id) => all.find((d) => d.id === id))
+      .filter((d) => d !== undefined);
   });
 
-  private pickRandomIds(count: number): number[] {
-    const ids = this.store.destinations().map((d) => d.id);
-
-    for (let i = ids.length - 1; i > 0; i--) {
+  private shuffle(ids: number[]): number[] {
+    const result = [...ids];
+    for (let i = result.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [ids[i], ids[j]] = [ids[j], ids[i]];
+      [result[i], result[j]] = [result[j], result[i]];
     }
-
-    return ids.slice(0, count);
+    return result;
   }
 
   scrollTo(section: HTMLElement, duration = 1500) {

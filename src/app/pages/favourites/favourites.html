@@ -11,7 +11,13 @@
   <section
     class="max-h-162.5 overflow-x-hidden overflow-y-auto rounded-[10px] p-4 sm:p-7 shadow-[0_0_10px_rgba(0,0,0,0.3)]"
   >
-    @if (store.favorites().length) {
+    @if (store.loading()) {
+      <p class="text-slate-500">Loading destinations…</p>
+    } @else if (store.error()) {
+      <p class="font-bold text-red-600">
+        Could not reach the server. Is <code>npm run api</code> running?
+      </p>
+    } @else if (store.favorites().length) {
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         @for (destination of store.favorites(); track destination.id) {
           <app-trip-card

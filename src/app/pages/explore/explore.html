@@ -40,7 +40,13 @@
       }
     </div>
 
-    @if (inspirations().length) {
+    @if (store.loading()) {
+      <p class="text-slate-500">Loading destinations…</p>
+    } @else if (store.error()) {
+      <p class="font-bold text-red-600">
+        Could not reach the server. Is <code>npm run api</code> running?
+      </p>
+    } @else if (inspirations().length) {
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         @for (destination of inspirations(); track destination.id) {
           <app-trip-card

@@ -1,0 +1,153 @@
+{
+  "destinations": [
+    {
+      "id": 1,
+      "city": "Paris",
+      "country": "France",
+      "duration": "4-5 days",
+      "budget": "€€",
+      "image": "/images/destinations/paris.png",
+      "favorite": false
+    },
+    {
+      "id": 2,
+      "city": "Rome",
+      "country": "Italy",
+      "duration": "3-4 days",
+      "budget": "€€",
+      "image": "/images/destinations/rome.jpg",
+      "favorite": true
+    },
+    {
+      "id": 3,
+      "city": "Tokyo",
+      "country": "Japan",
+      "duration": "7-10 days",
+      "budget": "€€€",
+      "image": "/images/destinations/tokyo.jpg",
+      "favorite": false
+    },
+    {
+      "id": 4,
+      "city": "Barcelona",
+      "country": "Spain",
+      "duration": "4-5 days",
+      "budget": "€€",
+      "image": "/images/destinations/barcelona.jpg",
+      "favorite": false
+    },
+    {
+      "id": 5,
+      "city": "Lisbon",
+      "country": "Portugal",
+      "duration": "3-4 days",
+      "budget": "€",
+      "image": "/images/destinations/lisbon.png",
+      "favorite": false
+    },
+    {
+      "id": 6,
+      "city": "Prague",
+      "country": "Czechia",
+      "duration": "3-4 days",
+      "budget": "€",
+      "image": "/images/destinations/prague.png",
+      "favorite": false
+    },
+    {
+      "id": 7,
+      "city": "Amsterdam",
+      "country": "Netherlands",
+      "duration": "3-4 days",
+      "budget": "€€",
+      "image": "/images/destinations/amsterdam.jpg",
+      "favorite": false
+    },
+    {
+      "id": 8,
+      "city": "Santorini",
+      "country": "Greece",
+      "duration": "5-7 days",
+      "budget": "€€€",
+      "image": "/images/destinations/santorini.jpg",
+      "favorite": false
+    }
+  ],
+  "trips": [
+    {
+      "id": 1,
+      "city": "Paris",
+      "country": "France",
+      "flag": "/images/flags/france.png",
+      "image": "/images/destinations/paris.png",
+      "startDate": "2026-12-12",
+      "endDate": "2026-12-19",
+      "people": 2,
+      "budget": "€€",
+      "tags": ["Nature", "Culture", "Landscapes"],
+      "from": "Sofia",
+      "transport": {
+        "label": "Plane",
+        "icon": "bi-airplane"
+      }
+    },
+    {
+      "id": 2,
+      "city": "Rome",
+      "country": "Italy",
+      "flag": "/images/flags/italy.png",
+      "image": "/images/destinations/rome.jpg",
+      "startDate": "2026-11-20",
+      "endDate": "2026-11-26",
+      "people": 4,
+      "budget": "€€€",
+      "tags": ["History", "Food"],
+      "from": "Sofia",
+      "transport": {
+        "label": "Plane",
+        "icon": "bi-airplane"
+      }
+    },
+    {
+      "id": 3,
+      "city": "Barcelona",
+      "country": "Spain",
+      "flag": "/images/flags/spain.png",
+      "image": "/images/destinations/barcelona.jpg",
+      "startDate": "2026-10-05",
+      "endDate": "2026-10-12",
+      "people": 3,
+      "budget": "€",
+      "tags": ["Beach", "Culture", "Food"],
+      "from": "Plovdiv",
+      "transport": {
+        "label": "Car",
+        "icon": "bi-car-front"
+      }
+    },
+    {
+      "id": 4,
+      "city": "Tokyo",
+      "country": "Japan",
+      "flag": "/images/flags/japan.png",
+      "image": "/images/destinations/tokyo.jpg",
+      "startDate": "2027-02-10",
+      "endDate": "2027-02-20",
+      "people": 2,
+      "budget": "€€€",
+      "tags": ["Culture", "City life"],
+      "from": "Sofia",
+      "transport": {
+        "label": "Plane",
+        "icon": "bi-airplane"
+      }
+    }
+  ],
+  "user": {
+    "firstName": "Rozhda",
+    "lastName": "Traveler",
+    "email": "roz@example.com",
+    "bio": "Travel enthusiast",
+    "avatar": "/avatars/default.png"
+  }
+}

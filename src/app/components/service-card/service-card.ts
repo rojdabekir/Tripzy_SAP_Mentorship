@@ -4,7 +4,6 @@ import { TravelService } from '../../models/travel-service';
 @Component({
   imports: [],
   selector: 'app-service-card',
-  styleUrl: './service-card.css',
   templateUrl: './service-card.html',
 })
 export class ServiceCard {

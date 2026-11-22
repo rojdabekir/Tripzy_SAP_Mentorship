@@ -8,7 +8,6 @@ type TripFilter = 'all' | TripStatus;
 @Component({
   imports: [MyTripCard],
   selector: 'app-my-trips',
-  styleUrl: './my-trips.css',
   templateUrl: './my-trips.html',
 })
 export class MyTrips {

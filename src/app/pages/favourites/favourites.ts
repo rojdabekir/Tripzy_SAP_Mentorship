@@ -6,7 +6,6 @@ import { DestinationStore } from '../../services/destination-store';
 @Component({
   imports: [RouterLink, TripCard],
   selector: 'app-favourites',
-  styleUrl: './favourites.css',
   templateUrl: './favourites.html',
 })
 export class Favourites {

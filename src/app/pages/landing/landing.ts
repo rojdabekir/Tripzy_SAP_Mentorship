@@ -6,7 +6,6 @@ import { FormType, LoginForm } from '../../components/login-form/login-form';
   imports: [LoginForm],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'app-landing',
-  styleUrl: './landing.css',
   templateUrl: './landing.html',
 })
 export class Landing {

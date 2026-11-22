@@ -8,7 +8,6 @@ import { TripStore } from '../../services/trip-store';
 @Component({
   imports: [RouterLink, DatePipe],
   selector: 'app-profile',
-  styleUrl: './profile.css',
   templateUrl: './profile.html',
 })
 export class Profile {

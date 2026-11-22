@@ -6,7 +6,6 @@ import { DestinationStore } from '../../services/destination-store';
 @Component({
   imports: [RouterLink, TripCard],
   selector: 'app-home',
-  styleUrl: './home.css',
   templateUrl: './home.html',
 })
 export class Home {

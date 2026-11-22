@@ -9,7 +9,6 @@ import { Sidebar } from '../../components/sidebar/sidebar';
 @Component({
   imports: [RouterOutlet, Sidebar, PageHeader, ProfileHeader],
   selector: 'app-main-layout',
-  styleUrl: './main-layout.css',
   templateUrl: './main-layout.html',
 })
 export class MainLayout {

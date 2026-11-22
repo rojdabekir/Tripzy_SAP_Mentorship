@@ -7,7 +7,6 @@ import { DestinationStore } from '../../services/destination-store';
 @Component({
   imports: [TripCard, ServiceCard],
   selector: 'app-explore',
-  styleUrl: './explore.css',
   templateUrl: './explore.html',
 })
 export class Explore {

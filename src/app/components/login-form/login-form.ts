@@ -6,7 +6,6 @@ export type FormType = 'login' | 'register';
 @Component({
   imports: [],
   selector: 'app-login-form',
-  styleUrl: './login-form.css',
   templateUrl: './login-form.html',
 })
 export class LoginForm {

@@ -17,7 +17,6 @@ const BUDGET_LABELS: Record<Trip['budget'], string> = {
 @Component({
   imports: [DatePipe],
   selector: 'app-my-trip-card',
-  styleUrl: './my-trip-card.css',
   templateUrl: './my-trip-card.html',
 })
 export class MyTripCard {

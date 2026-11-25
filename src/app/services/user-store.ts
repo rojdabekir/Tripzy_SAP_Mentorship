@@ -5,7 +5,7 @@ import { API_URL } from '../api';
 import { User } from '../models/user';
 @Service()
 export class UserStore {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
   private readonly state = signal<User | null>(null);
   readonly user = this.state.asReadonly();

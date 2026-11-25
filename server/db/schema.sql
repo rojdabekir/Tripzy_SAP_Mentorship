@@ -1,0 +1,49 @@
+CREATE TABLE destinations(
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	city TEXT NOT NULL,
+	country TEXT NOT NULL,
+	country_code CHAR(2) NOT NULL,
+	duration INT NOT NULL,
+	budget TEXT NOT NULL,
+	lat DOUBLE PRECISION,
+	lng DOUBLE PRECISION,
+	image_url TEXT,
+	tags TEXT[] NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE users (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	first_name TEXT NOT NULL,
+	last_name TEXT NOT NULL,
+	email TEXT NOT NULL UNIQUE,
+	password_hash TEXT NOT NULL,
+	bio TEXT NOT NULL DEFAULT '',
+	avatar TEXT NOT NULL DEFAULT '/avatars/default.png'
+);
+
+CREATE TABLE trips (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	city TEXT NOT NULL,
+	country TEXT NOT NULL,
+	country_code CHAR(2) NOT NULL,
+	destination_image_url TEXT NOT NULL,
+    flag_image_url TEXT NOT NULL,
+	lat DOUBLE PRECISION,
+	lng DOUBLE PRECISION,
+	image_url TEXT,
+	tags TEXT[] NOT NULL DEFAULT '{}',
+	start_date DATE NOT NULL,
+	end_date DATE NOT NULL,
+	people INT NOT NULL DEFAULT 1 CHECK (people > 0),
+	budget NUMERIC(10,2) NOT NULL CHECK (budget >= 0),
+	from_city TEXT NOT NULL,
+	transport TEXT NOT NULL CHECK (transport IN ('plane','train','bus','car','ship')),
+	CHECK (end_date >= start_date)
+);
+
+CREATE TABLE favorites (
+	user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	destination_id INT NOT NULL REFERENCES destinations(id) ON DELETE CASCADE,
+	PRIMARY KEY (user_id, destination_id)
+);

@@ -1,18 +1,29 @@
 export type TripStatus = 'upcoming' | 'current' | 'past';
+export type Transport = 'plane' | 'train' | 'bus' | 'car' | 'ship';
+export const TRANSPORT_INFO: Record<Transport, { label: string; icon: string }> = {
+  plane: { label: 'Plane', icon: 'bi-airplane' },
+  train: { label: 'Train', icon: 'bi-train-front' },
+  bus: { label: 'Bus', icon: 'bi-bus-front' },
+  car: { label: 'Car', icon: 'bi-car-front' },
+  ship: { label: 'Ship', icon: 'bi-tsunami' },
+};
 
 export interface Trip {
   id: number;
   city: string;
   country: string;
-  flag: string;
+  countryCode: string;
   image: string;
+  flag: string;
+  lat: number | null;
+  lng: number | null;
+  tags: string[];
   startDate: string;
   endDate: string;
   people: number;
-  budget: '€' | '€€' | '€€€';
-  tags: string[];
+  budget: number;
   from: string;
-  transport: { label: string; icon: string };
+  transport: Transport;
 }
 
 export function toIsoDate(date: Date): string {

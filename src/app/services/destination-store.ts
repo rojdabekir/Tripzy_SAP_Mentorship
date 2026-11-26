@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, computed, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs'; //питанка
+import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../api';
 import { Destination } from '../models/destination';
 
@@ -38,7 +38,8 @@ export class DestinationStore {
     this.setFavorite(id, favorite);
 
     try {
-      await firstValueFrom(this.http.patch(`${API_URL}/destinations/${id}`, { favorite }));
+      const url = `${API_URL}/destinations/${id}/favorite`;
+      await firstValueFrom(favorite ? this.http.put(url, {}) : this.http.delete(url));
     } catch {
       this.setFavorite(id, !favorite);
     }

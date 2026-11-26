@@ -2,10 +2,17 @@ import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
 import { pool } from './db';
+import destinations from './routes/destinations';
+import trips from './routes/trips';
+import user from './routes/user';
 
 const app = express();
 app.use(cors({ origin: 'http://localhost:4200' }));
 app.use(express.json());
+
+app.use('/destinations', destinations);
+app.use('/trips', trips);
+app.use('/user', user);
 
 // Проверка, че сървърът достига базата
 app.get('/health', async (_req, res) => {

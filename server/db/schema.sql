@@ -11,6 +11,9 @@ CREATE TABLE destinations(
 	tags TEXT[] NOT NULL DEFAULT '{}'
 );
 
+-- за да няма дублирани градове
+ALTER TABLE destinations ADD CONSTRAINT destinations_city_country_unique UNIQUE (city, country_code); 
+
 CREATE TABLE users (
 	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 	first_name TEXT NOT NULL,
@@ -31,7 +34,6 @@ CREATE TABLE trips (
     flag_image_url TEXT NOT NULL,
 	lat DOUBLE PRECISION,
 	lng DOUBLE PRECISION,
-	image_url TEXT,
 	tags TEXT[] NOT NULL DEFAULT '{}',
 	start_date DATE NOT NULL,
 	end_date DATE NOT NULL,
@@ -47,3 +49,4 @@ CREATE TABLE favorites (
 	destination_id INT NOT NULL REFERENCES destinations(id) ON DELETE CASCADE,
 	PRIMARY KEY (user_id, destination_id)
 );
+

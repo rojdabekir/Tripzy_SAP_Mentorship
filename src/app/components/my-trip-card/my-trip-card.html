@@ -28,8 +28,8 @@
       <p>people</p>
     </div>
     <div class="flex flex-1 flex-col items-center rounded-[10px] bg-white/30 p-0.75">
-      <p>{{ trip().budget }}</p>
-      <p>{{ budgetLabel() }}</p>
+      <p>{{ trip().budget }} €</p>
+      <p>budget</p>
     </div>
   </div>
 
@@ -40,11 +40,13 @@
     <p>{{ trip().endDate | date: 'dd MMM yyyy' }}</p>
   </div>
 
-  <div class="flex flex-wrap gap-1">
-    @for (tag of trip().tags; track tag) {
-      <p class="flex-1 rounded-2xl bg-white/30 px-2 py-0.5 text-center">{{ tag }}</p>
-    }
-  </div>
+  @if (trip().tags.length) {
+    <div class="flex flex-wrap gap-1">
+      @for (tag of trip().tags; track tag) {
+        <p class="flex-1 rounded-2xl bg-white/30 px-2 py-0.5 text-center capitalize">{{ tag }}</p>
+      }
+    </div>
+  }
 
   <hr class="my-1 border-white/40" />
 
@@ -54,8 +56,8 @@
       <p>From {{ trip().from }}</p>
     </div>
     <div class="flex items-center gap-1">
-      <i [class]="'bi ' + trip().transport.icon"></i>
-      <p>{{ trip().transport.label }}</p>
+      <i [class]="'bi ' + transport().icon"></i>
+      <p>{{ transport().label }}</p>
     </div>
   </div>
 

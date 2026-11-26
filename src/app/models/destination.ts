@@ -2,8 +2,10 @@ export interface Destination {
   id: number;
   city: string;
   country: string;
-  duration: string;
-  budget: '€' | '€€' | '€€€';
+  countryCode: string;
+  duration: number;
+  budget: string;
   image: string;
+  tags: string[];
   favorite: boolean;
 }

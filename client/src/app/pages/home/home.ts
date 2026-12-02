@@ -2,6 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TripCard } from '../../components/trip-card/trip-card';
 import { DestinationStore } from '../../services/destination-store';
+import { AuthService } from '../../services/auth.service';
+import { AuthModalService } from '../../services/auth-modal.service';
 
 @Component({
   imports: [RouterLink, TripCard],
@@ -10,6 +12,8 @@ import { DestinationStore } from '../../services/destination-store';
 })
 export class Home {
   readonly store = inject(DestinationStore);
+  private authService = inject(AuthService);
+  private authModal = inject(AuthModalService);
 
   private allIds = computed(() => this.store.destinations().map((d) => d.id), {
     equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]),
@@ -53,5 +57,14 @@ export class Home {
     };
 
     requestAnimationFrame(step);
+  }
+
+  onFavoriteToggle(id: number) {
+    if (!this.authService.isLoggedIn) {
+      this.authModal.open('login', 'You need to log in to your account to save favourites.');
+      return;
+    }
+
+    this.store.toggleFavorite(id);
   }
 }

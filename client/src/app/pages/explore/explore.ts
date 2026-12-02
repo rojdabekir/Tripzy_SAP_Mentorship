@@ -3,6 +3,8 @@ import { ServiceCard } from '../../components/service-card/service-card';
 import { TripCard } from '../../components/trip-card/trip-card';
 import { TRAVEL_CATEGORIES } from '../../data/travel-services';
 import { DestinationStore } from '../../services/destination-store';
+import { AuthService } from '../../services/auth.service';
+import { AuthModalService } from '../../services/auth-modal.service';
 
 @Component({
   imports: [TripCard, ServiceCard],
@@ -11,6 +13,8 @@ import { DestinationStore } from '../../services/destination-store';
 })
 export class Explore {
   store = inject(DestinationStore);
+  private authService = inject(AuthService);
+  private authModal = inject(AuthModalService);
   categories = TRAVEL_CATEGORIES;
 
   query = signal('');
@@ -30,5 +34,14 @@ export class Explore {
 
   onSearch(event: Event) {
     this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  onFavoriteToggle(id: number) {
+    if (!this.authService.isLoggedIn) {
+      this.authModal.open('login', 'You need to log in to your account to save favourites.');
+      return;
+    }
+
+    this.store.toggleFavorite(id);
   }
 }

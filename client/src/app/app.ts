@@ -1,11 +1,18 @@
-import { Component, signal } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { LoginForm } from './components/login-form/login-form';
+import { AuthModalService } from './services/auth-modal.service';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, LoginForm],
   selector: 'app-root',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('tripzy');
+  readonly authModal = inject(AuthModalService);
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.authModal.close();
+  }
 }

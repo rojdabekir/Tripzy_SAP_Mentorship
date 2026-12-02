@@ -49,10 +49,7 @@
     } @else if (inspirations().length) {
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         @for (destination of inspirations(); track destination.id) {
-          <app-trip-card
-            [destination]="destination"
-            (favoriteToggled)="store.toggleFavorite($event)"
-          />
+          <app-trip-card [destination]="destination" (favoriteToggled)="onFavoriteToggle($event)" />
         }
       </div>
     } @else {

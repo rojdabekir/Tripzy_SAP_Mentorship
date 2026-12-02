@@ -21,6 +21,9 @@
   @if (formType() === 'login') {
     <form class="flex flex-col gap-3" (submit)="onLogin($event)">
       <h2 class="auth-title">Welcome back</h2>
+      @if (errorMessage()) {
+        <p class="text-sm text-red-500">{{ errorMessage() }}</p>
+      }
       <p class="auth-text">Log in to continue planning your adventures.</p>
 
       <div class="form-field">
@@ -49,7 +52,9 @@
         />
       </div>
 
-      <button type="submit" class="btn-form">Login</button>
+      <button type="submit" class="btn-form" [disabled]="loading()">
+        {{ loading() ? 'Please wait...' : 'Login' }}
+      </button>
       <p class="auth-text text-sm">Don't have an account? Choose Register above.</p>
       <hr class="border-sidebar" />
       <button type="button" class="btn-outline" (click)="continueAsGuest()">
@@ -59,6 +64,9 @@
   } @else {
     <form class="flex flex-col gap-3" (submit)="onRegister($event)">
       <h2 class="auth-title">Create your account</h2>
+      @if (errorMessage()) {
+        <p class="text-sm text-red-500">{{ errorMessage() }}</p>
+      }
       <p class="auth-text">Join Tripzy and start planning your next trip.</p>
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -88,18 +96,6 @@
         </div>
       </div>
 
-      <!-- <div class="form-field">
-        <label for="register-bday">Date of birth</label>
-        <input
-          class="form-input"
-          type="date"
-          id="register-bday"
-          name="birthday"
-          autocomplete="bday"
-          required
-        />
-      </div> -->
-
       <div class="form-field">
         <label for="register-email">Email address</label>
         <input
@@ -127,7 +123,9 @@
         />
       </div>
 
-      <button type="submit" class="btn-form">Create account</button>
+      <button type="submit" class="btn-form" [disabled]="loading()">
+        {{ loading() ? 'Please wait...' : 'Create account' }}
+      </button>
     </form>
   }
 </section>

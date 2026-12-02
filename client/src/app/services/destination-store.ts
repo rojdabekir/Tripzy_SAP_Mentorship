@@ -1,10 +1,12 @@
-import { HttpClient } from '@angular/common/http';
-import { Service, computed, inject, signal } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../api';
 import { Destination } from '../models/destination';
 
-@Service()
+@Injectable({
+  providedIn: 'root',
+})
 export class DestinationStore {
   private readonly http = inject(HttpClient);
 
@@ -16,14 +18,21 @@ export class DestinationStore {
   readonly favorites = computed(() => this.state().filter((d) => d.favorite));
 
   constructor() {
-    this.load();
+    this.reload();
   }
 
-  private async load() {
+  async reload() {
     try {
-      const data = await firstValueFrom(this.http.get<Destination[]>(`${API_URL}/destinations`));
+      const headers = this.getAuthHeaders();
+
+      const data = await firstValueFrom(
+        this.http.get<Destination[]>(`${API_URL}/destinations`, { headers }),
+      );
+
       this.state.set(data);
-    } catch {
+      this.error.set(false);
+    } catch (error) {
+      console.error('Error loading destinations:', error);
       this.error.set(true);
     } finally {
       this.loading.set(false);
@@ -39,13 +48,26 @@ export class DestinationStore {
 
     try {
       const url = `${API_URL}/destinations/${id}/favorite`;
-      await firstValueFrom(favorite ? this.http.put(url, {}) : this.http.delete(url));
-    } catch {
+      const headers = this.getAuthHeaders();
+
+      await firstValueFrom(
+        favorite ? this.http.put(url, {}, { headers }) : this.http.delete(url, { headers }),
+      );
+    } catch (error) {
+      console.error('Error updating favorite:', error);
       this.setFavorite(id, !favorite);
     }
   }
 
   private setFavorite(id: number, favorite: boolean) {
     this.state.update((list) => list.map((d) => (d.id === id ? { ...d, favorite } : d)));
+  }
+
+  private getAuthHeaders() {
+    const token = sessionStorage.getItem('token');
+
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`,
+    });
   }
 }

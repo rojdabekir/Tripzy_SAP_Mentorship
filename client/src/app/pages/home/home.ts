@@ -4,6 +4,7 @@ import { TripCard } from '../../components/trip-card/trip-card';
 import { DestinationStore } from '../../services/destination-store';
 import { AuthService } from '../../services/auth.service';
 import { AuthModalService } from '../../services/auth-modal.service';
+import { CreateTripModalService } from '../../services/create-trip-modal.service';
 
 @Component({
   imports: [RouterLink, TripCard],
@@ -12,6 +13,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
 })
 export class Home {
   readonly store = inject(DestinationStore);
+  readonly createTripModal = inject(CreateTripModalService);
   private authService = inject(AuthService);
   private authModal = inject(AuthModalService);
 

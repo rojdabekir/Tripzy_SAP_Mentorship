@@ -41,7 +41,11 @@
   <h3 class="mt-7.5 text-xl font-bold text-white text-shadow-md">{{ destination().city }}</h3>
   <h4 class="text-white text-shadow-md">{{ destination().country }}</h4>
 
-  <button type="button" class="btn-accent mt-5 mb-2.5 h-7.5 w-37.5 px-2 shadow-md">
+  <button
+    type="button"
+    class="btn-accent mt-5 mb-2.5 h-7.5 w-37.5 px-2 shadow-md"
+    (click)="openCreateTripModal()"
+  >
     Create this trip
   </button>
 </article>

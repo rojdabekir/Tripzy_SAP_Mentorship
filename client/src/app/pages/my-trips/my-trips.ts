@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MyTripCard } from '../../components/my-trip-card/my-trip-card';
 import { getTripStatus, TripStatus } from '../../models/trip';
 import { TripStore } from '../../services/trip-store';
+import { CreateTripModalService } from '../../services/create-trip-modal.service';
 
 type TripFilter = 'all' | TripStatus;
 
@@ -12,6 +13,7 @@ type TripFilter = 'all' | TripStatus;
 })
 export class MyTrips {
   store = inject(TripStore);
+  readonly createTripModal = inject(CreateTripModalService);
 
   filter = signal<TripFilter>('all');
 

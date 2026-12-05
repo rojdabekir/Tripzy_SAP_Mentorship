@@ -1,1 +1,154 @@
-<p>create-trip-form works!</p>
+<form (submit)="onSubmit($event)" class="w-full max-w-none">
+  <div class="mb-6 flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900">Plan your trip</h2>
+      <p class="mt-1 text-sm text-gray-500">Fill in the details of your next adventure.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+    <!-- City -->
+    <div>
+      <label for="city" class="mb-2 block text-sm font-medium text-gray-700"> City </label>
+      <input
+        id="city"
+        name="city"
+        type="text"
+        [value]="prefill()?.city ?? ''"
+        placeholder="e.g. Paris"
+        required
+        class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+      />
+    </div>
+
+    <!-- Country -->
+    <div>
+      <label for="country" class="mb-2 block text-sm font-medium text-gray-700"> Country </label>
+      <input
+        id="country"
+        name="country"
+        type="text"
+        [value]="prefill()?.country ?? ''"
+        placeholder="e.g. France"
+        required
+        class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+      />
+    </div>
+
+    <!-- Start date -->
+    <div>
+      <label for="start-date" class="mb-2 block text-sm font-medium text-gray-700">
+        Start date
+      </label>
+      <input
+        id="start-date"
+        name="start-date"
+        type="date"
+        required
+        class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+      />
+    </div>
+
+    <!-- End date -->
+    <div>
+      <label for="end-date" class="mb-2 block text-sm font-medium text-gray-700"> End date </label>
+      <input
+        id="end-date"
+        name="end-date"
+        type="date"
+        required
+        class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+      />
+    </div>
+
+    <!-- Departure city -->
+    <div>
+      <label for="from" class="mb-2 block text-sm font-medium text-gray-700">
+        Departure city
+      </label>
+      <input
+        id="from"
+        name="from"
+        type="text"
+        placeholder="Where are you travelling from?"
+        required
+        class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+      />
+    </div>
+
+    <!-- Transport -->
+    <div>
+      <label for="transport" class="mb-2 block text-sm font-medium text-gray-700">
+        Transport
+      </label>
+      <select
+        id="transport"
+        name="transport"
+        required
+        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+      >
+        <option value="" disabled selected>Select transport</option>
+        <option value="plane">Plane</option>
+        <option value="train">Train</option>
+        <option value="bus">Bus</option>
+        <option value="car">Car</option>
+        <option value="ship">Ship</option>
+      </select>
+    </div>
+
+    <!-- Travelers -->
+    <div>
+      <label for="people" class="mb-2 block text-sm font-medium text-gray-700">
+        Number of travelers
+      </label>
+      <input
+        id="people"
+        name="people"
+        type="number"
+        min="1"
+        value="1"
+        required
+        class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+      />
+    </div>
+
+    <!-- Budget -->
+    <div>
+      <label for="budget" class="mb-2 block text-sm font-medium text-gray-700"> Budget (€) </label>
+      <input
+        id="budget"
+        name="budget"
+        type="number"
+        min="0"
+        step="0.01"
+        [value]="prefill()?.budget ?? ''"
+        placeholder="e.g. 2500"
+        required
+        class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+      />
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="mt-4 text-sm text-red-600" role="alert">
+      {{ errorMessage() }}
+    </p>
+  }
+
+  <div class="mt-8 flex justify-end gap-3">
+    <button
+      type="button"
+      (click)="cancelled.emit()"
+      class="rounded-lg border border-gray-300 px-5 py-3 font-medium text-gray-700 transition hover:bg-gray-50"
+    >
+      Cancel
+    </button>
+
+    <button
+      type="submit"
+      class="rounded-lg bg-cyan-600 px-5 py-3 font-semibold text-white transition hover:bg-cyan-700"
+    >
+      Create trip
+    </button>
+  </div>
+</form>

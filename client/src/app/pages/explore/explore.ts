@@ -5,6 +5,7 @@ import { TRAVEL_CATEGORIES } from '../../data/travel-services';
 import { DestinationStore } from '../../services/destination-store';
 import { AuthService } from '../../services/auth.service';
 import { AuthModalService } from '../../services/auth-modal.service';
+import { CreateTripModalService } from '../../services/create-trip-modal.service';
 
 @Component({
   imports: [TripCard, ServiceCard],
@@ -13,6 +14,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
 })
 export class Explore {
   store = inject(DestinationStore);
+  readonly createTripModal = inject(CreateTripModalService);
   private authService = inject(AuthService);
   private authModal = inject(AuthModalService);
   categories = TRAVEL_CATEGORIES;

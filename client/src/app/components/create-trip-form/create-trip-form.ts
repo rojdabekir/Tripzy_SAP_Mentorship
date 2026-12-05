@@ -1,5 +1,19 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { CreateTripPrefill } from '../../services/create-trip-modal.service';
+
+type TransportOption = 'plane' | 'train' | 'bus' | 'car' | 'ship';
+
+export interface CreateTripFormSubmission {
+  city: string;
+  country: string;
+  startDate: string;
+  endDate: string;
+  from: string;
+  transport: TransportOption;
+  people: number;
+  budget: number;
+  prefill: CreateTripPrefill | null;
+}
 
 @Component({
   imports: [],
@@ -9,4 +23,36 @@ import { CreateTripPrefill } from '../../services/create-trip-modal.service';
 export class CreateTripForm {
   readonly prefill = input<CreateTripPrefill | null>(null);
   readonly cancelled = output<void>();
+  readonly submitted = output<CreateTripFormSubmission>();
+
+  readonly errorMessage = signal('');
+
+  onSubmit(event: Event) {
+    event.preventDefault();
+
+    const form = event.target as HTMLFormElement;
+    const formData = new FormData(form);
+
+    const startDate = String(formData.get('start-date') ?? '');
+    const endDate = String(formData.get('end-date') ?? '');
+
+    if (endDate < startDate) {
+      this.errorMessage.set('End date cannot be before start date.');
+      return;
+    }
+
+    this.errorMessage.set('');
+
+    this.submitted.emit({
+      city: String(formData.get('city') ?? '').trim(),
+      country: String(formData.get('country') ?? '').trim(),
+      startDate,
+      endDate,
+      from: String(formData.get('from') ?? '').trim(),
+      transport: formData.get('transport') as TransportOption,
+      people: Number(formData.get('people')),
+      budget: Number(formData.get('budget')),
+      prefill: this.prefill(),
+    });
+  }
 }

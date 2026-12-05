@@ -17,7 +17,13 @@
         <i class="bi bi-search"></i>
       </button>
     </form>
-    <button type="button" class="btn-accent h-9 self-end px-3 sm:self-auto">Create trip</button>
+    <button
+      type="button"
+      class="btn-accent h-9 self-end px-3 sm:self-auto"
+      (click)="createTripModal.open()"
+    >
+      Create trip
+    </button>
   </section>
 
   <!-- Travel inspirations -->

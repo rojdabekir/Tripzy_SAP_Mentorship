@@ -42,7 +42,7 @@ export class LoginForm {
     try {
       await this.authService.login(email, password);
       await this.destinationStore.reload();
-
+      this.authModal.close();
       this.router.navigate(['/home']);
     } catch (error: any) {
       this.errorMessage.set(error.error?.message ?? 'Unable to log in. Please try again.');
@@ -68,7 +68,7 @@ export class LoginForm {
     try {
       await this.authService.register(firstName, lastName, email, password);
       await this.destinationStore.reload();
-
+      this.authModal.close();
       this.router.navigate(['/home']);
     } catch (error: any) {
       this.errorMessage.set(error.error?.message ?? 'Unable to register. Please try again.');

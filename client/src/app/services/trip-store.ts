@@ -1,12 +1,16 @@
-import { HttpClient } from '@angular/common/http';
-import { Service, inject, signal } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../api';
 import { Trip } from '../models/trip';
+import { AuthService } from './auth.service';
 
-@Service()
+@Injectable({
+  providedIn: 'root',
+})
 export class TripStore {
   private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
 
   private readonly state = signal<Trip[]>([]);
   readonly loading = signal(true);
@@ -14,14 +18,26 @@ export class TripStore {
 
   readonly trips = this.state.asReadonly();
 
+  private getAuthHeaders(): HttpHeaders {
+    const token = this.authService.token;
+
+    return new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {});
+  }
+
   constructor() {
     this.load();
   }
 
   private async load() {
     try {
-      const data = await firstValueFrom(this.http.get<Trip[]>(`${API_URL}/trips`));
+      const data = await firstValueFrom(
+        this.http.get<Trip[]>(`${API_URL}/trips`, {
+          headers: this.getAuthHeaders(),
+        }),
+      );
+
       this.state.set(data);
+      this.error.set(false);
     } catch {
       this.error.set(true);
     } finally {
@@ -31,10 +47,15 @@ export class TripStore {
 
   async remove(id: number) {
     const previous = this.state();
+
     this.state.update((list) => list.filter((trip) => trip.id !== id));
 
     try {
-      await firstValueFrom(this.http.delete(`${API_URL}/trips/${id}`));
+      await firstValueFrom(
+        this.http.delete(`${API_URL}/trips/${id}`, {
+          headers: this.getAuthHeaders(),
+        }),
+      );
     } catch {
       this.state.set(previous);
     }

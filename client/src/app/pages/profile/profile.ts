@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { daysUntil, getTripStatus } from '../../models/trip';
 import { DestinationStore } from '../../services/destination-store';
 import { TripStore } from '../../services/trip-store';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   imports: [RouterLink, DatePipe],
@@ -13,6 +14,8 @@ import { TripStore } from '../../services/trip-store';
 export class Profile {
   private trips = inject(TripStore).trips;
   private destinations = inject(DestinationStore);
+  readonly auth = inject(AuthService);
+  readonly currentUser = this.auth.currentUser;
 
   stats = computed(() => {
     const trips = this.trips();

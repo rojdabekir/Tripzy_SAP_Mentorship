@@ -1,9 +1,12 @@
-import { HttpClient } from '@angular/common/http';
-import { Service, inject, signal } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../api';
 import { User } from '../models/user';
-@Service()
+
+@Injectable({
+  providedIn: 'root',
+})
 export class UserStore {
   private readonly http = inject(HttpClient);
 
@@ -14,9 +17,31 @@ export class UserStore {
     this.load();
   }
 
-  private async load() {
+  async load() {
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+      this.state.set(null);
+      return;
+    }
+
     try {
-      this.state.set(await firstValueFrom(this.http.get<User>(`${API_URL}/user`)));
-    } catch {}
+      const user = await firstValueFrom(
+        this.http.get<User>(`${API_URL}/user/me`, {
+          headers: new HttpHeaders({
+            Authorization: `Bearer ${token}`,
+          }),
+        }),
+      );
+
+      this.state.set(user);
+    } catch (error) {
+      console.error('Could not load user profile:', error);
+      this.state.set(null);
+    }
+  }
+
+  clear() {
+    this.state.set(null);
   }
 }

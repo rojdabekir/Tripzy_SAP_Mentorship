@@ -29,3 +29,30 @@
     </div>
   </div>
 }
+
+@if (createTripModal.isOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      class="absolute inset-0 animate-fade-in bg-sidebar/65"
+      (click)="createTripModal.close()"
+    ></div>
+
+    <div
+      class="relative max-h-[90vh] w-full max-w-135 animate-modal-in overflow-y-auto rounded-[20px] bg-white p-6 pt-12 shadow-xl sm:p-8 sm:pt-12"
+    >
+      <button
+        type="button"
+        class="absolute right-3 top-3 z-10 h-8 w-8 rounded border-2 border-primary font-bold transition-colors hover:bg-primary hover:text-white"
+        aria-label="Close"
+        (click)="createTripModal.close()"
+      >
+        &times;
+      </button>
+
+      <app-create-trip-form
+        [prefill]="createTripModal.prefill()"
+        (cancelled)="createTripModal.close()"
+      />
+    </div>
+  </div>
+}

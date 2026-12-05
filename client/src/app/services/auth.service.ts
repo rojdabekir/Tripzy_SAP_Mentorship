@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../api';
+import { UserStore } from './user-store';
 
 interface AuthResponse {
   message: string;
@@ -21,7 +22,7 @@ interface AuthResponse {
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-
+  private readonly userStore = inject(UserStore);
   readonly currentUser = signal<AuthResponse['user'] | null>(null);
 
   get token() {
@@ -59,10 +60,35 @@ export class AuthService {
   private saveSession(response: AuthResponse) {
     sessionStorage.setItem('token', response.token);
     this.currentUser.set(response.user);
+    void this.userStore.load();
   }
 
   logout() {
     sessionStorage.removeItem('token');
     this.currentUser.set(null);
+    this.userStore.clear();
+  }
+
+  async loadCurrentUser() {
+    const token = this.token;
+
+    if (!token) {
+      this.currentUser.set(null);
+      return;
+    }
+
+    try {
+      const user = await firstValueFrom(
+        this.http.get<AuthResponse['user']>(`${API_URL}/user/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }),
+      );
+
+      this.currentUser.set(user);
+    } catch {
+      this.logout();
+    }
   }
 }

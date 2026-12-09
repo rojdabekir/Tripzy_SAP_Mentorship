@@ -51,7 +51,9 @@
 
       <app-create-trip-form
         [prefill]="createTripModal.prefill()"
+        [serverError]="createTripError()"
         (cancelled)="createTripModal.close()"
+        (submitted)="onCreateTrip($event)"
       />
     </div>
   </div>

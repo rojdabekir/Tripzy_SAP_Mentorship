@@ -1,5 +1,6 @@
 export type TripStatus = 'upcoming' | 'current' | 'past';
 export type Transport = 'plane' | 'train' | 'bus' | 'car' | 'ship';
+
 export const TRANSPORT_INFO: Record<Transport, { label: string; icon: string }> = {
   plane: { label: 'Plane', icon: 'bi-airplane' },
   train: { label: 'Train', icon: 'bi-train-front' },
@@ -18,6 +19,35 @@ export interface Trip {
   lat: number | null;
   lng: number | null;
   tags: string[];
+  startDate: string;
+  endDate: string;
+  people: number;
+  budget: number;
+  from: string;
+  transport: Transport;
+}
+
+export interface CreateTripData {
+  city: string;
+  country: string;
+  countryCode: string;
+  image: string;
+  flag: string;
+  lat: number | null;
+  lng: number | null;
+  tags: string[];
+  startDate: string;
+  endDate: string;
+  people: number;
+  budget: number;
+  from: string;
+  transport: Transport;
+}
+
+//какво изпращаме към API.
+export interface CreateTripRequest {
+  city: string;
+  country: string;
   startDate: string;
   endDate: string;
   people: number;
@@ -47,21 +77,4 @@ export function daysUntil(iso: string): number {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return Math.round((parseIsoDate(iso).getTime() - today.getTime()) / 86_400_000);
-}
-
-export interface CreateTripData {
-  city: string;
-  country: string;
-  countryCode: string;
-  image: string;
-  flag: string;
-  lat: number | null;
-  lng: number | null;
-  tags: string[];
-  startDate: string;
-  endDate: string;
-  people: number;
-  budget: number;
-  from: string;
-  transport: Transport;
 }

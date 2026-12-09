@@ -44,6 +44,11 @@ CREATE TABLE trips (
 	CHECK (end_date >= start_date)
 );
 
+ALTER TABLE trips
+ADD COLUMN photo_author TEXT,
+ADD COLUMN photo_author_url TEXT,
+ADD COLUMN photo_source_url TEXT;
+
 CREATE TABLE favorites (
 	user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 	destination_id INT NOT NULL REFERENCES destinations(id) ON DELETE CASCADE,

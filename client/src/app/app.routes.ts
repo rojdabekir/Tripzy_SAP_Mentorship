@@ -6,6 +6,7 @@ import { Profile } from './pages/profile/profile';
 import { Explore } from './pages/explore/explore';
 import { MyTrips } from './pages/my-trips/my-trips';
 import { Favourites } from './pages/favourites/favourites';
+import { Dashboard } from './pages/dashboard/dashboard';
 
 export const routes: Routes = [
   { path: '', component: Landing, pathMatch: 'full' },
@@ -20,5 +21,6 @@ export const routes: Routes = [
       { path: 'favourites', component: Favourites },
     ],
   },
+  { path: 'dashboard/:tripId', component: Dashboard },
   { path: '**', redirectTo: '' },
 ];

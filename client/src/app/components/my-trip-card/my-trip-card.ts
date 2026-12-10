@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { getTripStatus, Trip, TRANSPORT_INFO, TripStatus } from '../../models/trip';
+import { RouterLink } from '@angular/router';
 
 const STATUS_STYLES: Record<TripStatus, { label: string; classes: string }> = {
   upcoming: { label: 'Upcoming', classes: 'bg-primary text-ink' },
@@ -9,7 +10,7 @@ const STATUS_STYLES: Record<TripStatus, { label: string; classes: string }> = {
 };
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   selector: 'app-my-trip-card',
   templateUrl: './my-trip-card.html',
 })

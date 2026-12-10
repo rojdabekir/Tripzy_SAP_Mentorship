@@ -13,16 +13,17 @@ import { CreateTripModalService } from '../../services/create-trip-modal.service
   templateUrl: './explore.html',
 })
 export class Explore {
-  store = inject(DestinationStore);
+  readonly store = inject(DestinationStore);
   readonly createTripModal = inject(CreateTripModalService);
-  private authService = inject(AuthService);
-  private authModal = inject(AuthModalService);
-  categories = TRAVEL_CATEGORIES;
+  private readonly authService = inject(AuthService);
+  private readonly authModal = inject(AuthModalService);
 
-  query = signal('');
-  showAll = signal(false);
+  readonly categories = TRAVEL_CATEGORIES;
 
-  inspirations = computed(() => {
+  readonly query = signal('');
+  readonly showAll = signal(false);
+
+  readonly inspirations = computed(() => {
     const all = this.store.destinations();
     const q = this.query().trim().toLowerCase();
 

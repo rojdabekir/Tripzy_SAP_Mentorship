@@ -17,7 +17,7 @@ app.use("/user", user);
 app.use("/auth", auth);
 
 // Проверка, че сървърът достига базата
-app.get("/health", async (_req, res) => {
+app.get("/health", async (_, res) => {
   const result = await pool.query("SELECT NOW() AS now");
   res.json(result.rows[0]);
 });

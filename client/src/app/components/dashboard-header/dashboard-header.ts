@@ -1,8 +1,18 @@
-import { Component } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, input, computed } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Trip } from '../../models/trip';
 
 @Component({
-  imports: [],
+  imports: [DatePipe, RouterLink],
   selector: 'app-dashboard-header',
   templateUrl: './dashboard-header.html',
 })
-export class DashboardHeader {}
+export class DashboardHeader {
+  trip = input.required<Trip>();
+  title = input('Dashboard');
+
+  backgroundImage = computed(
+    () => `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${this.trip().image}')`,
+  );
+}

@@ -1,1 +1,51 @@
-<p>dashboard-header works!</p>
+<header
+  class="relative flex flex-col overflow-hidden bg-cover bg-center bg-no-repeat gap-2 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4"
+  [style.background-image]="backgroundImage()"
+>
+  <!-- Section navigation -->
+  <div class="flex items-center gap-2">
+    <a
+      [routerLink]="['/dashboard', trip().id]"
+      class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/30 text-xl text-white transition-transform hover:scale-105"
+      aria-label="Go to dashboard"
+    >
+      <i class="bi bi-columns-gap"></i>
+    </a>
+
+    <h1 class="text-lg sm:text-xl lg:text-3xl font-bold text-white">
+      {{ title() }}
+    </h1>
+  </div>
+
+  <!-- Destination information -->
+  <div class="flex flex-col gap-1">
+    <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-white">
+      {{ trip().city }}, {{ trip().country }}
+    </h2>
+
+    <p class="text-base text-white/80">Your trip at a glance</p>
+  </div>
+
+  <!-- Trip details -->
+  <div class="flex flex-row flex-wrap gap-2 sm:gap-2">
+    <!-- Travel dates -->
+    <div class="flex items-center gap-3 rounded-xl bg-white/30 p-2 text-white">
+      <i class="bi bi-calendar-event-fill text-xl"></i>
+
+      <div class="flex items-center gap-2 text-sm font-semibold">
+        <p>{{ trip().startDate | date: 'dd MMM yyyy' }}</p>
+        <i class="bi bi-arrow-right"></i>
+        <p>{{ trip().endDate | date: 'dd MMM yyyy' }}</p>
+      </div>
+    </div>
+
+    <!-- Travelers -->
+    <div class="flex items-center gap-2 rounded-xl bg-white/30 p-2 text-white">
+      <i class="bi bi-people-fill text-xl"></i>
+
+      <p class="text-sm font-semibold">
+        {{ trip().people }}
+      </p>
+    </div>
+  </div>
+</header>

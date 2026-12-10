@@ -19,8 +19,8 @@ export const routes: Routes = [
       { path: 'explore', component: Explore },
       { path: 'my-trips', component: MyTrips },
       { path: 'favourites', component: Favourites },
+      { path: 'dashboard/:tripId', component: Dashboard },
     ],
   },
-  { path: 'dashboard/:tripId', component: Dashboard },
   { path: '**', redirectTo: '' },
 ];

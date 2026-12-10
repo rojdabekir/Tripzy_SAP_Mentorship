@@ -17,7 +17,10 @@ router.get("/", requireAuth, async (req, res) => {
             end_date AS "endDate",
             people, budget,
             from_city AS "from",
-            transport
+            transport,
+            photo_author AS "photoAuthor",
+            photo_author_url AS "photoAuthorUrl",
+            photo_source_url AS "photoSourceUrl"
      FROM trips
      WHERE user_id = $1
      ORDER BY start_date`,

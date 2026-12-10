@@ -25,6 +25,9 @@ export interface Trip {
   budget: number;
   from: string;
   transport: Transport;
+  photoAuthor: string | null;
+  photoAuthorUrl: string | null;
+  photoSourceUrl: string | null;
 }
 
 export interface CreateTripData {

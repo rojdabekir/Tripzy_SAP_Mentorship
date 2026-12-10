@@ -2,6 +2,18 @@
   class="relative flex h-120 w-full flex-col gap-1.5 rounded-2xl bg-sidebar bg-cover bg-center bg-no-repeat p-4 font-bold text-white shadow-md"
   [style.background-image]="backgroundImage()"
 >
+  @if (trip().photoAuthor && trip().photoAuthorUrl && trip().photoSourceUrl) {
+    <p class="absolute right-4 bottom-1 text-[7px] font-normal text-white/60">
+      Photo by
+      <a [href]="trip().photoAuthorUrl" target="_blank" rel="noopener noreferrer" class="underline">
+        {{ trip().photoAuthor }}
+      </a>
+      on
+      <a [href]="trip().photoSourceUrl" target="_blank" rel="noopener noreferrer" class="underline">
+        Unsplash
+      </a>
+    </p>
+  }
   <span
     class="absolute top-4 right-4 rounded-2xl px-3 py-0.5 text-sm shadow-md"
     [class]="status().classes"

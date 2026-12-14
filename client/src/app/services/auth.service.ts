@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../api';
 import { UserStore } from './user-store';
@@ -24,6 +24,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly userStore = inject(UserStore);
   readonly currentUser = signal<AuthResponse['user'] | null>(null);
+  readonly authenticated = signal(!!sessionStorage.getItem('token'));
 
   get token() {
     return sessionStorage.getItem('token');
@@ -60,12 +61,14 @@ export class AuthService {
   private saveSession(response: AuthResponse) {
     sessionStorage.setItem('token', response.token);
     this.currentUser.set(response.user);
+    this.authenticated.set(true);
     void this.userStore.load();
   }
 
   logout() {
     sessionStorage.removeItem('token');
     this.currentUser.set(null);
+    this.authenticated.set(false);
     this.userStore.clear();
   }
 
@@ -87,8 +90,10 @@ export class AuthService {
       );
 
       this.currentUser.set(user);
-    } catch {
-      this.logout();
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 401) {
+        this.logout();
+      }
     }
   }
 }

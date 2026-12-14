@@ -1,5 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { AuthService } from './auth.service';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../api';
 import { Destination } from '../models/destination';
@@ -9,6 +10,7 @@ import { Destination } from '../models/destination';
 })
 export class DestinationStore {
   private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
 
   private readonly state = signal<Destination[]>([]);
   readonly loading = signal(true);
@@ -18,7 +20,10 @@ export class DestinationStore {
   readonly favorites = computed(() => this.state().filter((d) => d.favorite));
 
   constructor() {
-    this.reload();
+    effect(() => {
+      this.authService.authenticated(); // само следи промяната
+      untracked(() => this.reload());
+    });
   }
 
   async reload() {
@@ -64,10 +69,7 @@ export class DestinationStore {
   }
 
   private getAuthHeaders() {
-    const token = sessionStorage.getItem('token');
-
-    return new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-    });
+    const token = this.authService.token;
+    return new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {});
   }
 }

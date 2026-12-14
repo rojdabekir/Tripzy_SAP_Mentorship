@@ -1,7 +1,6 @@
 import { Component, inject, model, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { DestinationStore } from '../../services/destination-store';
 import { AuthModalService } from '../../services/auth-modal.service';
 
 export type FormType = 'login' | 'register';
@@ -14,7 +13,6 @@ export type FormType = 'login' | 'register';
 export class LoginForm {
   private router = inject(Router);
   private authService = inject(AuthService);
-  private destinationStore = inject(DestinationStore);
   private authModal = inject(AuthModalService);
 
   formType = model<FormType>('login');
@@ -41,7 +39,6 @@ export class LoginForm {
 
     try {
       await this.authService.login(email, password);
-      await this.destinationStore.reload();
       this.authModal.close();
       this.router.navigate(['/home']);
     } catch (error: any) {
@@ -67,7 +64,6 @@ export class LoginForm {
 
     try {
       await this.authService.register(firstName, lastName, email, password);
-      await this.destinationStore.reload();
       this.authModal.close();
       this.router.navigate(['/home']);
     } catch (error: any) {

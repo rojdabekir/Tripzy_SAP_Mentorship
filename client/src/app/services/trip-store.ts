@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../api';
 import { CreateTripRequest, Trip } from '../models/trip';
@@ -25,10 +25,16 @@ export class TripStore {
   }
 
   constructor() {
-    this.load();
+    // При вход зарежда пътуванията, при изход ги изчиства
+    effect(() => {
+      const loggedIn = this.authService.authenticated();
+      untracked(() => (loggedIn ? this.load() : this.reset()));
+    });
   }
 
   private async load() {
+    this.loading.set(true);
+    this.error.set(false);
     try {
       const data = await firstValueFrom(
         this.http.get<Trip[]>(`${API_URL}/trips`, {
@@ -37,8 +43,8 @@ export class TripStore {
       );
 
       this.state.set(data);
-      this.error.set(false);
-    } catch {
+    } catch (err) {
+      console.error('Failed to load trips', err);
       this.error.set(true);
     } finally {
       this.loading.set(false);
@@ -71,5 +77,11 @@ export class TripStore {
     this.state.update((list) => [...list, createdTrip]);
 
     return createdTrip;
+  }
+
+  private reset() {
+    this.state.set([]);
+    this.error.set(false);
+    this.loading.set(false);
   }
 }

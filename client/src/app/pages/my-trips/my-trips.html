@@ -36,7 +36,11 @@
     } @else if (visibleTrips().length) {
       <div class="grid grid-cols-[repeat(auto-fill,360px)] justify-center gap-6 sm:justify-start">
         @for (trip of visibleTrips(); track trip.id) {
-          <app-my-trip-card [trip]="trip" (deleted)="deleteTrip($event)" />
+          <app-my-trip-card
+            [trip]="trip"
+            (deleted)="deleteTrip($event)"
+            (edited)="editTrip($event)"
+          />
         }
       </div>
     } @else {

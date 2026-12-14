@@ -86,6 +86,7 @@
         type="button"
         class="size-10 rounded-2xl bg-white/30 text-xl transition-transform hover:scale-105"
         aria-label="Edit trip"
+        (click)="edited.emit(trip())"
       >
         <i class="bi bi-pencil-square"></i>
       </button>

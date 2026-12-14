@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { Destination } from '../models/destination';
+import { Trip } from '../models/trip';
 
 export interface CreateTripPrefill {
   city: string;
@@ -18,6 +19,7 @@ export interface CreateTripPrefill {
 export class CreateTripModalService {
   readonly isOpen = signal(false);
   readonly prefill = signal<CreateTripPrefill | null>(null);
+  readonly editingTrip = signal<Trip | null>(null);
 
   private getBudgetAmount(budget: string): number {
     const euroSymbols = (budget.match(/€/g) ?? []).length;
@@ -32,6 +34,7 @@ export class CreateTripModalService {
   }
 
   open(destination?: Destination) {
+    this.editingTrip.set(null);
     if (destination) {
       this.prefill.set({
         city: destination.city,
@@ -47,6 +50,12 @@ export class CreateTripModalService {
       this.prefill.set(null);
     }
 
+    this.isOpen.set(true);
+  }
+
+  openForEdit(trip: Trip) {
+    this.prefill.set(null);
+    this.editingTrip.set(trip);
     this.isOpen.set(true);
   }
 

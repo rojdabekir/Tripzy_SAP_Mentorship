@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MyTripCard } from '../../components/my-trip-card/my-trip-card';
-import { getTripStatus, TripStatus } from '../../models/trip';
+import { getTripStatus, TripStatus, Trip } from '../../models/trip';
 import { TripStore } from '../../services/trip-store';
 import { CreateTripModalService } from '../../services/create-trip-modal.service';
 
@@ -34,5 +34,9 @@ export class MyTrips {
     if (confirm('Delete this trip?')) {
       this.store.remove(id);
     }
+  }
+
+  editTrip(trip: Trip) {
+    this.createTripModal.openForEdit(trip);
   }
 }

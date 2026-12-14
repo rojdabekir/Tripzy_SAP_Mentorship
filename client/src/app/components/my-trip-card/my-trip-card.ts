@@ -17,6 +17,7 @@ const STATUS_STYLES: Record<TripStatus, { label: string; classes: string }> = {
 export class MyTripCard {
   trip = input.required<Trip>();
   deleted = output<number>();
+  edited = output<Trip>();
 
   status = computed(() => STATUS_STYLES[getTripStatus(this.trip())]);
   transport = computed(() => TRANSPORT_INFO[this.trip().transport]);

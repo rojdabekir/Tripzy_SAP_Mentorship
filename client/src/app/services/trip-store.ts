@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../api';
-import { CreateTripRequest, Trip } from '../models/trip';
+import { CreateTripRequest, Trip, UpdateTripRequest } from '../models/trip';
 import { AuthService } from './auth.service';
 
 @Injectable({
@@ -77,6 +77,15 @@ export class TripStore {
     this.state.update((list) => [...list, createdTrip]);
 
     return createdTrip;
+  }
+
+  async update(id: number, data: UpdateTripRequest): Promise<Trip> {
+    const updated = await firstValueFrom(
+      this.http.patch<Trip>(`${API_URL}/trips/${id}`, data, { headers: this.getAuthHeaders() }),
+    );
+
+    this.state.update((list) => list.map((trip) => (trip.id === id ? updated : trip)));
+    return updated;
   }
 
   private reset() {

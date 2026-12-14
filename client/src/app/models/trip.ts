@@ -59,6 +59,15 @@ export interface CreateTripRequest {
   transport: Transport;
 }
 
+export interface UpdateTripRequest {
+  startDate: string;
+  endDate: string;
+  from: string;
+  transport: Transport;
+  people: number;
+  budget: number;
+}
+
 export function toIsoDate(date: Date): string {
   return date.toLocaleDateString('en-CA');
 }

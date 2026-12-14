@@ -2,7 +2,13 @@
   <div class="mb-6 flex items-start justify-between">
     <div>
       <h2 class="text-2xl font-bold text-gray-900">Plan your trip</h2>
-      <p class="mt-1 text-sm text-gray-500">Fill in the details of your next adventure.</p>
+      <p class="mt-1 text-sm text-gray-500">
+        {{
+          isEdit()
+            ? 'Update the details of your trip.'
+            : 'Fill in the details of your next adventure.'
+        }}
+      </p>
     </div>
   </div>
 
@@ -14,7 +20,11 @@
         id="city"
         name="city"
         type="text"
-        [value]="prefill()?.city ?? ''"
+        [value]="trip()?.city ?? prefill()?.city ?? ''"
+        [readOnly]="isEdit()"
+        [class.bg-gray-100]="isEdit()"
+        [class.text-gray-500]="isEdit()"
+        [class.cursor-not-allowed]="isEdit()"
         placeholder="e.g. Paris"
         required
         class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
@@ -28,12 +38,22 @@
         id="country"
         name="country"
         type="text"
-        [value]="prefill()?.country ?? ''"
+        [value]="trip()?.country ?? prefill()?.country ?? ''"
+        [readOnly]="isEdit()"
+        [class.bg-gray-100]="isEdit()"
+        [class.text-gray-500]="isEdit()"
+        [class.cursor-not-allowed]="isEdit()"
         placeholder="e.g. France"
         required
         class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
       />
     </div>
+
+    @if (isEdit()) {
+      <p class="text-xs text-gray-500 sm:col-span-2">
+        The destination can't be changed after the trip is created.
+      </p>
+    }
 
     <!-- Start date -->
     <div>
@@ -44,6 +64,7 @@
         id="start-date"
         name="start-date"
         type="date"
+        [value]="trip()?.startDate ?? ''"
         required
         class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
       />
@@ -56,6 +77,7 @@
         id="end-date"
         name="end-date"
         type="date"
+        [value]="trip()?.endDate ?? ''"
         required
         class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
       />
@@ -70,6 +92,7 @@
         id="from"
         name="from"
         type="text"
+        [value]="trip()?.from ?? ''"
         placeholder="Where are you travelling from?"
         required
         class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
@@ -87,12 +110,12 @@
         required
         class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
       >
-        <option value="" disabled selected>Select transport</option>
-        <option value="plane">Plane</option>
-        <option value="train">Train</option>
-        <option value="bus">Bus</option>
-        <option value="car">Car</option>
-        <option value="ship">Ship</option>
+        <option value="" disabled [selected]="!trip()">Select transport</option>
+        @for (option of transports; track option.value) {
+          <option [value]="option.value" [selected]="trip()?.transport === option.value">
+            {{ option.label }}
+          </option>
+        }
       </select>
     </div>
 
@@ -106,7 +129,7 @@
         name="people"
         type="number"
         min="1"
-        value="1"
+        [value]="trip()?.people ?? 1"
         required
         class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
       />
@@ -120,8 +143,8 @@
         name="budget"
         type="number"
         min="0"
-        step="0.01"
-        [value]="prefill()?.budget ?? ''"
+        step="100"
+        [value]="trip()?.budget ?? prefill()?.budget ?? ''"
         placeholder="e.g. 2500"
         required
         class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
@@ -154,7 +177,7 @@
       type="submit"
       class="rounded-lg bg-cyan-600 px-5 py-3 font-semibold text-white transition hover:bg-cyan-700"
     >
-      Create trip
+      {{ isEdit() ? 'Update trip' : 'Create trip' }}
     </button>
   </div>
 </form>

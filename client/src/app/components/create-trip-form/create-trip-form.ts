@@ -1,5 +1,6 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal, computed } from '@angular/core';
 import { CreateTripPrefill } from '../../services/create-trip-modal.service';
+import { Trip } from '../../models/trip';
 
 type TransportOption = 'plane' | 'train' | 'bus' | 'car' | 'ship';
 
@@ -26,6 +27,17 @@ export class CreateTripForm {
   readonly submitted = output<CreateTripFormSubmission>();
   readonly serverError = input('');
   readonly errorMessage = signal('');
+
+  readonly trip = input<Trip | null>(null);
+  readonly isEdit = computed(() => this.trip() !== null);
+
+  readonly transports: { value: TransportOption; label: string }[] = [
+    { value: 'plane', label: 'Plane' },
+    { value: 'train', label: 'Train' },
+    { value: 'bus', label: 'Bus' },
+    { value: 'car', label: 'Car' },
+    { value: 'ship', label: 'Ship' },
+  ];
 
   onSubmit(event: Event) {
     event.preventDefault();

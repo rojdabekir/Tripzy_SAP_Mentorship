@@ -29,21 +29,34 @@ export class App {
     this.createTripError.set('');
 
     try {
-      await this.tripStore.create({
-        city: submission.city,
-        country: submission.country,
-        startDate: submission.startDate,
-        endDate: submission.endDate,
-        from: submission.from,
-        transport: submission.transport,
-        people: submission.people,
-        budget: submission.budget,
-      });
-
+      const editing = this.createTripModal.editingTrip();
+      if (editing) {
+        await this.tripStore.update(editing.id, {
+          startDate: submission.startDate,
+          endDate: submission.endDate,
+          from: submission.from,
+          transport: submission.transport,
+          people: submission.people,
+          budget: submission.budget,
+        });
+      } else {
+        await this.tripStore.create({
+          city: submission.city,
+          country: submission.country,
+          startDate: submission.startDate,
+          endDate: submission.endDate,
+          from: submission.from,
+          transport: submission.transport,
+          people: submission.people,
+          budget: submission.budget,
+        });
+      }
       this.createTripModal.close();
-    } catch (error) {
-      console.error('Error creating trip:', error);
-      this.createTripError.set('Something went wrong while creating your trip. Please try again.');
+    } catch (error: any) {
+      console.error('Error saving trip:', error);
+      this.createTripError.set(
+        error?.error?.message ?? 'Something went wrong while saving your trip. Please try again.',
+      );
     }
   }
 }

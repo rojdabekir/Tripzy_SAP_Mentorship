@@ -6,6 +6,7 @@ import destinations from "./routes/destinations";
 import trips from "./routes/trips";
 import user from "./routes/user";
 import auth from "./routes/auth";
+import checklist from "./routes/checklist";
 
 const app = express();
 app.use(cors({ origin: "http://localhost:4200" }));
@@ -15,23 +16,13 @@ app.use("/destinations", destinations);
 app.use("/trips", trips);
 app.use("/user", user);
 app.use("/auth", auth);
+app.use("/trips/:tripId/checklist", checklist);
 
 // Проверка, че сървърът достига базата
 app.get("/health", async (_, res) => {
   const result = await pool.query("SELECT NOW() AS now");
   res.json(result.rows[0]);
 });
-
-// app.get("/destinations", async (_req, res) => {
-//   try {
-//     const result = await pool.query("SELECT * FROM destinations ORDER BY id");
-
-//     res.json(result.rows);
-//   } catch (error) {
-//     console.error("Error fetching destinations:", error);
-//     res.status(500).json({ message: "Failed to fetch destinations" });
-//   }
-// });
 
 const port = Number(process.env.PORT ?? 3000);
 app.listen(port, () =>

@@ -1,1 +1,92 @@
-<p>checklist works!</p>
+<section class="flex flex-col gap-6">
+  <div>
+    <div class="flex items-end justify-between">
+      <h2 class="text-xl font-bold">Packing and preparation</h2>
+      <p class="font-bold">{{ store.done() }}/{{ store.total() }}</p>
+    </div>
+    <div class="mt-2 h-2 overflow-hidden rounded-full bg-mist">
+      <div class="h-full rounded-full bg-primary transition-all" [style.width.%]="progress()"></div>
+    </div>
+  </div>
+
+  <form (submit)="onAdd($event)" class="flex flex-col gap-3 sm:flex-row">
+    <input
+      name="item"
+      type="text"
+      maxlength="200"
+      required
+      placeholder="Add an item, e.g. Passport"
+      class="h-11 flex-1 rounded-lg border border-gray-300 px-4 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+    />
+    <select
+      name="category"
+      class="h-11 rounded-lg border border-gray-300 bg-white px-3 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+    >
+      @for (category of categories; track category.key) {
+        <option [value]="category.key">{{ category.label }}</option>
+      }
+    </select>
+    <button type="submit" class="btn-accent h-11 px-5">Add</button>
+  </form>
+
+  @if (errorMessage()) {
+    <p class="text-sm text-red-600" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (store.loading()) {
+    <p class="text-slate-500">Loading checklist…</p>
+  } @else if (store.error()) {
+    <div class="flex flex-col items-start gap-3">
+      <p class="font-bold text-red-600">We couldn't load your checklist.</p>
+      <button type="button" class="btn-accent h-9 px-4" (click)="retry()">Try again</button>
+    </div>
+  } @else if (groups().length) {
+    <div class="flex flex-col gap-5">
+      @for (group of groups(); track group.key) {
+        <div class="rounded-2xl p-4 shadow-[0_0_10px_rgba(0,0,0,0.2)]">
+          <h3 class="mb-2 flex items-center gap-2 font-bold">
+            <i [class]="'bi text-xl text-primary ' + group.icon"></i>
+            {{ group.label }}
+            <span class="text-sm font-normal text-slate-500">({{ group.items.length }})</span>
+          </h3>
+
+          <ul class="flex flex-col">
+            @for (entry of group.items; track entry.id) {
+              <li class="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-mist">
+                <input
+                  type="checkbox"
+                  class="size-5 accent-primary"
+                  [id]="'item-' + entry.id"
+                  [checked]="entry.checked"
+                  (change)="store.toggle(entry)"
+                />
+                <label
+                  [for]="'item-' + entry.id"
+                  class="flex-1"
+                  [class.line-through]="entry.checked"
+                  [class.text-slate-400]="entry.checked"
+                >
+                  {{ entry.item }}
+                </label>
+                <button
+                  type="button"
+                  class="text-slate-400 transition-colors hover:text-red-600"
+                  aria-label="Delete item"
+                  (click)="store.remove(entry.id)"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="flex flex-col items-center gap-2 py-10 text-center">
+      <i class="bi bi-check2-square text-5xl text-primary"></i>
+      <p class="text-lg font-bold">Your checklist is empty</p>
+      <p class="text-slate-500">Add the things you don't want to forget.</p>
+    </div>
+  }
+</section>

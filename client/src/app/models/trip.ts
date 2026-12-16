@@ -30,22 +30,22 @@ export interface Trip {
   photoSourceUrl: string | null;
 }
 
-export interface CreateTripData {
-  city: string;
-  country: string;
-  countryCode: string;
-  image: string;
-  flag: string;
-  lat: number | null;
-  lng: number | null;
-  tags: string[];
-  startDate: string;
-  endDate: string;
-  people: number;
-  budget: number;
-  from: string;
-  transport: Transport;
-}
+// export interface CreateTripData {
+//   city: string;
+//   country: string;
+//   countryCode: string;
+//   image: string;
+//   flag: string;
+//   lat: number | null;
+//   lng: number | null;
+//   tags: string[];
+//   startDate: string;
+//   endDate: string;
+//   people: number;
+//   budget: number;
+//   from: string;
+//   transport: Transport;
+// }
 
 //какво изпращаме към API.
 export interface CreateTripRequest {

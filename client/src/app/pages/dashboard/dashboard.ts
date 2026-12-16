@@ -1,10 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TripStore } from '../../services/trip-store';
 
 @Component({
-  imports: [],
+  imports: [RouterOutlet],
   selector: 'app-dashboard',
   templateUrl: './dashboard.html',
 })

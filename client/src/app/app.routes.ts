@@ -7,6 +7,7 @@ import { Explore } from './pages/explore/explore';
 import { MyTrips } from './pages/my-trips/my-trips';
 import { Favourites } from './pages/favourites/favourites';
 import { Dashboard } from './pages/dashboard/dashboard';
+import { Overview } from './pages/dashboard/overview/overview';
 
 export const routes: Routes = [
   { path: '', component: Landing, pathMatch: 'full' },
@@ -19,7 +20,18 @@ export const routes: Routes = [
       { path: 'explore', component: Explore },
       { path: 'my-trips', component: MyTrips },
       { path: 'favourites', component: Favourites },
-      { path: 'dashboard/:tripId', component: Dashboard },
+      {
+        path: 'dashboard/:tripId',
+        component: Dashboard,
+        children: [
+          { path: '', component: Overview, data: { title: 'Dashboard' } },
+          // { path: 'reservations', component: Reservations, data: { title: 'Reservations' } },
+          // { path: 'activities', component: Activities, data: { title: 'Activities' } },
+          // { path: 'budget', component: Budget, data: { title: 'Budget' } },
+          // { path: 'notes', component: Notes, data: { title: 'Notes' } },
+          // { path: 'checklist', component: Checklist, data: { title: 'Checklist' } },
+        ],
+      },
     ],
   },
   { path: '**', redirectTo: '' },

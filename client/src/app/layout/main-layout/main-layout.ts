@@ -57,6 +57,25 @@ export class MainLayout {
     return undefined;
   });
 
+  dashboardTitle = computed(() => {
+    this.url();
+
+    let currentRoute = this.router.routerState.snapshot.root;
+    let title: string | undefined;
+
+    while (currentRoute) {
+      title = (currentRoute.data['title'] as string | undefined) ?? title;
+
+      if (!currentRoute.firstChild) {
+        break;
+      }
+
+      currentRoute = currentRoute.firstChild;
+    }
+
+    return title ?? 'Dashboard';
+  });
+
   sidebarOpen = signal(false);
 
   toggleSidebar() {

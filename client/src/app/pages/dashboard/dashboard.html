@@ -2,10 +2,10 @@
   <div class="flex min-h-60 items-center justify-center">
     <p class="text-lg text-ink">Loading your trip...</p>
   </div>
-} @else if (trip(); as selectedTrip) {
-  <main class="p-4 sm:p-8">
-    <p>Dashboard content will go here.</p>
-  </main>
+} @else if (trip()) {
+  <div class="p-4 sm:p-8">
+    <router-outlet />
+  </div>
 } @else if (tripStore.error()) {
   <div class="flex min-h-60 items-center justify-center">
     <p class="text-lg text-ink">Could not load your trips. Please try again.</p>

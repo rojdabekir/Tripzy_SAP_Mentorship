@@ -47,5 +47,28 @@
         {{ trip().people }}
       </p>
     </div>
+
+    @if (trip().photoAuthor && trip().photoAuthorUrl && trip().photoSourceUrl) {
+      <p class="absolute right-4 bottom-1 text-[9px] font-normal text-white/60">
+        Photo by
+        <a
+          [href]="trip().photoAuthorUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline"
+        >
+          {{ trip().photoAuthor }}
+        </a>
+        on
+        <a
+          [href]="trip().photoSourceUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline"
+        >
+          Unsplash
+        </a>
+      </p>
+    }
   </div>
 </header>

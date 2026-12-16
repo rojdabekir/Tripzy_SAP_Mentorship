@@ -1,1 +1,17 @@
-<p>overview works!</p>
+<article class="flex flex-col gap-6">
+  <section class="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
+    @for (card of cards(); track card.section.path) {
+      <app-stat-card
+        [title]="card.section.title"
+        [icon]="card.section.icon"
+        [background]="card.section.background"
+        [value]="card.value"
+        [subtitle]="card.subtitle"
+        [progress]="card.progress ?? null"
+        [link]="['/dashboard', tripId(), card.section.path]"
+      />
+    }
+  </section>
+
+  <!-- Тук после: 15-дневна прогноза, дейности и карта -->
+</article>

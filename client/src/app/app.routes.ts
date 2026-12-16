@@ -8,6 +8,11 @@ import { MyTrips } from './pages/my-trips/my-trips';
 import { Favourites } from './pages/favourites/favourites';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Overview } from './pages/dashboard/overview/overview';
+import { Reservations } from './pages/dashboard/reservations/reservations';
+import { Activities } from './pages/dashboard/activities/activities';
+import { Budget } from './pages/dashboard/budget/budget';
+import { Notes } from './pages/dashboard/notes/notes';
+import { Checklist } from './pages/dashboard/checklist/checklist';
 
 export const routes: Routes = [
   { path: '', component: Landing, pathMatch: 'full' },
@@ -25,11 +30,11 @@ export const routes: Routes = [
         component: Dashboard,
         children: [
           { path: '', component: Overview, data: { title: 'Dashboard' } },
-          // { path: 'reservations', component: Reservations, data: { title: 'Reservations' } },
-          // { path: 'activities', component: Activities, data: { title: 'Activities' } },
-          // { path: 'budget', component: Budget, data: { title: 'Budget' } },
-          // { path: 'notes', component: Notes, data: { title: 'Notes' } },
-          // { path: 'checklist', component: Checklist, data: { title: 'Checklist' } },
+          { path: 'reservations', component: Reservations, data: { title: 'Reservations' } },
+          { path: 'activities', component: Activities, data: { title: 'Activities' } },
+          { path: 'budget', component: Budget, data: { title: 'Budget' } },
+          { path: 'notes', component: Notes, data: { title: 'Notes' } },
+          { path: 'checklist', component: Checklist, data: { title: 'Checklist' } },
         ],
       },
     ],

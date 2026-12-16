@@ -1,0 +1,23 @@
+<a
+  [routerLink]="link()"
+  class="group flex h-32 flex-col justify-between rounded-2xl bg-sidebar bg-cover bg-center p-4 text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+  [style.background-image]="backgroundImage()"
+>
+  <div class="flex items-center justify-between">
+    <span class="flex size-9 items-center justify-center rounded-xl bg-white/15 text-lg">
+      <i [class]="'bi ' + icon()"></i>
+    </span>
+    <p class="text-sm font-bold text-white/80">{{ title() }}</p>
+  </div>
+
+  <div>
+    <p class="text-3xl font-bold">{{ value() }}</p>
+    <p class="text-sm text-white/70">{{ subtitle() }}</p>
+
+    @if (progress() !== null) {
+      <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20">
+        <div class="h-full rounded-full bg-primary" [style.width.%]="progress()"></div>
+      </div>
+    }
+  </div>
+</a>

@@ -55,3 +55,14 @@ CREATE TABLE favorites (
 	PRIMARY KEY (user_id, destination_id)
 );
 
+
+CREATE TABLE checklist_items (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	trip_id INT NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
+	item TEXT NOT NULL CHECK (char_length(trim(item)) > 0),
+	category TEXT NOT NULL DEFAULT 'other'
+		CHECK (category IN ('documents','clothing','toiletries','health','electronics','money','other')),
+	checked BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE INDEX idx_checklist_items_trip_id ON checklist_items(trip_id);

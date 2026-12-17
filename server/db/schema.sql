@@ -66,3 +66,14 @@ CREATE TABLE checklist_items (
 );
 
 CREATE INDEX idx_checklist_items_trip_id ON checklist_items(trip_id);
+
+CREATE TABLE notes (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	trip_id INT NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
+	title TEXT NOT NULL DEFAULT '' CHECK (char_length(title) <= 120),
+	content TEXT NOT NULL CHECK (char_length(trim(content)) > 0 AND char_length(content) <= 5000),
+	created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+	updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_notes_trip_id ON notes(trip_id);

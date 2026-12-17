@@ -1,1 +1,96 @@
-<p>notes works!</p>
+<div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+  <!-- Форма -->
+  <form class="h-fit space-y-3 rounded-2xl bg-white p-5 shadow-sm" (ngSubmit)="save()">
+    <h2 class="text-lg font-semibold">
+      {{ editingId() === null ? 'New note' : 'Edit note' }}
+    </h2>
+
+    <input
+      class="form-input w-full"
+      name="title"
+      type="text"
+      placeholder="Title (optional)"
+      maxlength="120"
+      [(ngModel)]="title"
+    />
+
+    <textarea
+      class="form-input min-h-40 w-full resize-y"
+      name="content"
+      placeholder="Write your note..."
+      maxlength="5000"
+      [(ngModel)]="content"
+    ></textarea>
+
+    <p class="text-right text-xs text-gray-500">{{ content().length }} / 5000</p>
+
+    @if (formError()) {
+      <p class="text-sm text-favorite">{{ formError() }}</p>
+    }
+
+    <div class="flex gap-2">
+      <button class="btn-primary" type="submit" [disabled]="saving()">
+        {{ editingId() === null ? 'Add note' : 'Save changes' }}
+      </button>
+      @if (editingId() !== null) {
+        <button
+          class="rounded-2xl bg-gray-400 px-4 py-2 font-bold text-white shadow-md transition-transform hover:scale-105"
+          type="button"
+          (click)="cancelEdit()"
+        >
+          Cancel
+        </button>
+      }
+    </div>
+  </form>
+
+  <!-- Списък -->
+  <section class="space-y-3">
+    @if (store.loading()) {
+      <p class="text-gray-500">Loading notes...</p>
+    } @else if (store.error()) {
+      <p class="text-favorite">{{ store.error() }}</p>
+    } @else {
+      @for (note of store.notes(); track note.id) {
+        <article class="rounded-2xl bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              @if (note.title) {
+                <h3 class="truncate font-semibold">{{ note.title }}</h3>
+              }
+              <p class="text-xs text-gray-500">
+                {{ note.createdAt | date: 'dd.MM.yyyy HH:mm' }}
+                @if (note.updatedAt !== note.createdAt) {
+                  · edited {{ note.updatedAt | date: 'dd.MM.yyyy HH:mm' }}
+                }
+              </p>
+            </div>
+
+            <div class="flex shrink-0 gap-3">
+              <button
+                type="button"
+                aria-label="Edit note"
+                (click)="startEdit(note)"
+                class="text-xl text-black hover:text-primary"
+              >
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button
+                type="button"
+                aria-label="Delete note"
+                (click)="remove(note)"
+                class="text-xl text-black hover:text-red-600"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+
+          <p class="mt-3 whitespace-pre-wrap break-words">{{ note.content }}</p>
+        </article>
+      } @empty {
+        <p class="text-gray-500">No notes yet. Add your first one!</p>
+      }
+    }
+  </section>
+</div>

@@ -15,8 +15,8 @@
     @apply h-9 w-full rounded bg-primary font-bold text-white shadow-md transition-transform hover:scale-105;
   }
 
-  .btn-outline {
-    @apply h-9 w-full rounded border-2 border-primary font-bold text-ink transition-colors hover:bg-primary hover:text-white;
+  .btn-guest {
+    @apply h-9 w-full rounded bg-gray-400 font-bold text-white transition-transform hover:scale-105;
   }
 
   .auth-title {

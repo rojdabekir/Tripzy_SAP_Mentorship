@@ -8,6 +8,7 @@ import user from "./routes/user";
 import auth from "./routes/auth";
 import checklist from "./routes/checklist";
 import notes from "./routes/notes";
+import activities from "./routes/activities";
 
 const app = express();
 app.use(cors({ origin: "http://localhost:4200" }));
@@ -19,6 +20,7 @@ app.use("/user", user);
 app.use("/auth", auth);
 app.use("/trips/:tripId/checklist", checklist);
 app.use("/trips/:tripId/notes", notes);
+app.use("/trips/:tripId/activities", activities);
 
 // Проверка, че сървърът достига базата
 app.get("/health", async (_, res) => {

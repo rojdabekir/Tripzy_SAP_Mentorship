@@ -77,3 +77,20 @@ CREATE TABLE notes (
 );
 
 CREATE INDEX idx_notes_trip_id ON notes(trip_id);
+
+CREATE TABLE activities (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	trip_id INT NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
+	title TEXT NOT NULL CHECK (char_length(title) <= 120),
+	category TEXT NOT NULL DEFAULT 'other'
+		CHECK (category IN ('sightseeing','museum','hiking','beach','shopping','other')),
+	date DATE NOT NULL,
+	start_time TIME,
+	end_time TIME,
+	location TEXT,
+	lat DOUBLE PRECISION CHECK (lat BETWEEN -90 AND 90),
+	lng DOUBLE PRECISION CHECK (lng BETWEEN -180 AND 180),
+	CHECK (end_time >= start_time)
+);
+
+CREATE INDEX idx_activities_trip_id_date ON activities(trip_id, date);

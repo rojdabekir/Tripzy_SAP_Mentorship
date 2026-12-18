@@ -1,1 +1,146 @@
-<p>activities works!</p>
+<div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+  <!-- Форма -->
+  <form class="h-fit space-y-3 rounded-2xl bg-white p-5 shadow-sm" (ngSubmit)="save()">
+    <h2 class="text-lg font-semibold">
+      {{ editingId() === null ? 'New activity' : 'Edit activity' }}
+    </h2>
+
+    <input
+      class="form-input w-full"
+      name="title"
+      type="text"
+      placeholder="What are you going to do?"
+      maxlength="120"
+      [(ngModel)]="title"
+    />
+
+    <select class="form-input w-full" name="category" [(ngModel)]="category">
+      @for (key of categoryKeys; track key) {
+        <option [value]="key">{{ categories[key].label }}</option>
+      }
+    </select>
+
+    <div>
+      <label class="mb-1 block text-sm text-gray-500" for="activity-date">Date</label>
+      <input
+        id="activity-date"
+        class="form-input w-full"
+        name="date"
+        type="date"
+        [(ngModel)]="date"
+      />
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="mb-1 block text-sm text-gray-500" for="activity-start">From</label>
+        <input
+          id="activity-start"
+          class="form-input w-full"
+          name="startTime"
+          type="time"
+          [(ngModel)]="startTime"
+        />
+      </div>
+      <div>
+        <label class="mb-1 block text-sm text-gray-500" for="activity-end">To</label>
+        <input
+          id="activity-end"
+          class="form-input w-full"
+          name="endTime"
+          type="time"
+          [(ngModel)]="endTime"
+        />
+      </div>
+    </div>
+
+    <input
+      class="form-input w-full"
+      name="location"
+      type="text"
+      placeholder="Location (optional)"
+      [(ngModel)]="location"
+    />
+
+    @if (formError()) {
+      <p class="text-sm text-favorite">{{ formError() }}</p>
+    }
+
+    <div class="flex gap-2">
+      <button class="btn-primary" type="submit" [disabled]="saving()">
+        {{ editingId() === null ? 'Add activity' : 'Save changes' }}
+      </button>
+      @if (editingId() !== null) {
+        <button
+          class="rounded-2xl bg-gray-500 px-4 py-2 font-bold text-white transition-transform hover:scale-105"
+          type="button"
+          (click)="cancelEdit()"
+        >
+          Cancel
+        </button>
+      }
+    </div>
+  </form>
+
+  <!-- Списък по дни -->
+  <section class="space-y-5">
+    @if (store.loading()) {
+      <p class="text-gray-500">Loading activities...</p>
+    } @else if (store.error()) {
+      <p class="text-favorite">{{ store.error() }}</p>
+    } @else {
+      @for (day of days(); track day.date) {
+        <div class="space-y-2">
+          <h3 class="font-semibold">{{ day.date | date: 'EEEE, d MMMM y' }}</h3>
+
+          @for (activity of day.items; track activity.id) {
+            <article
+              class="flex items-start justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm"
+            >
+              <div class="flex min-w-0 gap-3">
+                <i
+                  class="bi {{ categories[activity.category].icon }} mt-0.5 text-xl text-primary"
+                ></i>
+                <div class="min-w-0">
+                  <p class="truncate font-semibold">{{ activity.title }}</p>
+                  <p class="text-sm text-gray-500">
+                    {{ categories[activity.category].label }}
+                    @if (timeLabel(activity)) {
+                      · {{ timeLabel(activity) }}
+                    }
+                  </p>
+                  @if (activity.location) {
+                    <p class="text-sm text-gray-500">
+                      <i class="bi bi-geo-alt"></i> {{ activity.location }}
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <div class="flex shrink-0 gap-3">
+                <button
+                  type="button"
+                  aria-label="Edit activity"
+                  class="text-xl text-black hover:text-primary"
+                  (click)="startEdit(activity)"
+                >
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Delete activity"
+                  class="text-xl text-black hover:text-red-600"
+                  (click)="remove(activity)"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      } @empty {
+        <p class="text-gray-500">No activities yet. Plan your first one!</p>
+      }
+    }
+  </section>
+</div>

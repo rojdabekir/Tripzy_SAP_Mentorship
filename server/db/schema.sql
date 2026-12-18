@@ -94,3 +94,40 @@ CREATE TABLE activities (
 );
 
 CREATE INDEX idx_activities_trip_id_date ON activities(trip_id, date);
+
+CREATE TABLE reservations (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	trip_id INT NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
+	category TEXT NOT NULL
+		CHECK (category IN ('transport','restaurant','accommodation','event','car_rental','other')),
+	title TEXT NOT NULL
+		CHECK (char_length(trim(title)) > 0 AND char_length(title) <= 120),
+	starts_at TIMESTAMP NOT NULL,
+	ends_at TIMESTAMP,
+	location TEXT,
+	from_place TEXT,
+	to_place TEXT,
+	transport_type TEXT
+		CHECK (transport_type IN ('plane','train','bus','car','ship')),
+	meal_type TEXT
+		CHECK (meal_type IN ('breakfast','brunch','lunch','dinner')),
+
+	CONSTRAINT reservations_required_fields CHECK (
+		CASE category
+			WHEN 'transport' THEN transport_type IS NOT NULL AND from_place IS NOT NULL
+				AND to_place IS NOT NULL AND ends_at IS NOT NULL
+			WHEN 'restaurant' THEN location IS NOT NULL AND meal_type IS NOT NULL
+			WHEN 'accommodation' THEN location IS NOT NULL AND ends_at IS NOT NULL
+			WHEN 'event' THEN location IS NOT NULL
+			WHEN 'car_rental' THEN from_place IS NOT NULL AND to_place IS NOT NULL
+				AND ends_at IS NOT NULL
+			ELSE TRUE
+		END
+	),
+
+	CONSTRAINT reservations_end_after_start CHECK (
+		category = 'transport' OR ends_at IS NULL OR ends_at >= starts_at
+	)
+);
+
+CREATE INDEX idx_reservations_trip_id_starts_at ON reservations(trip_id, starts_at);

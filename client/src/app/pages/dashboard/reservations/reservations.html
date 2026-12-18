@@ -1,1 +1,173 @@
-<p>reservations works!</p>
+<div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+  <!-- Форма -->
+  <form class="h-fit space-y-3 rounded-2xl bg-white p-5 shadow-sm" (ngSubmit)="save()">
+    <h2 class="text-lg font-semibold">
+      {{ editingId() === null ? 'New reservation' : 'Edit reservation' }}
+    </h2>
+
+    <select class="form-input w-full" name="category" [(ngModel)]="category">
+      @for (key of categoryKeys; track key) {
+        <option [value]="key">{{ categories[key].label }}</option>
+      }
+    </select>
+
+    <input
+      class="form-input w-full"
+      name="title"
+      type="text"
+      placeholder="Name (hotel, airline, restaurant...)"
+      maxlength="120"
+      [(ngModel)]="title"
+    />
+
+    @if (has('transportType')) {
+      <select class="form-input w-full" name="transportType" [(ngModel)]="transportType">
+        <option value="">{{ fieldLabel('transportType') }}...</option>
+        @for (key of transportTypeKeys; track key) {
+          <option [value]="key">{{ transportTypes[key].label }}</option>
+        }
+      </select>
+    }
+
+    @if (has('fromPlace')) {
+      <input
+        class="form-input w-full"
+        name="fromPlace"
+        type="text"
+        [placeholder]="fieldLabel('fromPlace')"
+        [(ngModel)]="fromPlace"
+      />
+    }
+
+    @if (has('toPlace')) {
+      <input
+        class="form-input w-full"
+        name="toPlace"
+        type="text"
+        [placeholder]="fieldLabel('toPlace')"
+        [(ngModel)]="toPlace"
+      />
+    }
+
+    @if (has('location')) {
+      <input
+        class="form-input w-full"
+        name="location"
+        type="text"
+        [placeholder]="isRequired('location') ? 'Location' : 'Location (optional)'"
+        [(ngModel)]="location"
+      />
+    }
+
+    @if (has('mealType')) {
+      <select class="form-input w-full" name="mealType" [(ngModel)]="mealType">
+        <option value="">{{ fieldLabel('mealType') }}...</option>
+        @for (key of mealTypeKeys; track key) {
+          <option [value]="key">{{ mealTypes[key] }}</option>
+        }
+      </select>
+    }
+
+    <div>
+      <label class="mb-1 block text-sm text-gray-500" for="reservation-start">
+        {{ config().startLabel }}
+      </label>
+      <input
+        id="reservation-start"
+        class="form-input w-full"
+        name="startsAt"
+        type="datetime-local"
+        [(ngModel)]="startsAt"
+      />
+    </div>
+
+    @if (has('endsAt')) {
+      <div>
+        <label class="mb-1 block text-sm text-gray-500" for="reservation-end">
+          {{ fieldLabel('endsAt') }}{{ isRequired('endsAt') ? '' : ' (optional)' }}
+        </label>
+        <input
+          id="reservation-end"
+          class="form-input w-full"
+          name="endsAt"
+          type="datetime-local"
+          [(ngModel)]="endsAt"
+        />
+      </div>
+    }
+
+    @if (formError()) {
+      <p class="text-sm text-favorite">{{ formError() }}</p>
+    }
+
+    <div class="flex gap-2">
+      <button class="btn-primary" type="submit" [disabled]="saving()">
+        {{ editingId() === null ? 'Add reservation' : 'Save changes' }}
+      </button>
+      @if (editingId() !== null) {
+        <button
+          class="rounded-2xl bg-gray-500 px-4 py-2 font-bold text-white transition-transform hover:scale-105"
+          type="button"
+          (click)="cancelEdit()"
+        >
+          Cancel
+        </button>
+      }
+    </div>
+  </form>
+
+  <!-- Списък по дни -->
+  <section class="space-y-5">
+    @if (store.loading()) {
+      <p class="text-gray-500">Loading reservations...</p>
+    } @else if (store.error()) {
+      <p class="text-favorite">{{ store.error() }}</p>
+    } @else {
+      @for (day of days(); track day.date) {
+        <div class="space-y-2">
+          <h3 class="font-semibold">{{ day.date | date: 'EEEE, d MMMM y' }}</h3>
+
+          @for (reservation of day.items; track reservation.id) {
+            <article
+              class="flex items-start justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm"
+            >
+              <div class="flex min-w-0 gap-3">
+                <i class="bi {{ iconOf(reservation) }} mt-0.5 text-xl text-black"></i>
+                <div class="min-w-0">
+                  <p class="truncate font-semibold">{{ reservation.title }}</p>
+                  <p class="text-sm text-gray-500">
+                    {{ categories[reservation.category].label }} · {{ timeLabel(reservation) }}
+                  </p>
+                  @if (details(reservation)) {
+                    <p class="text-sm text-gray-500">{{ details(reservation) }}</p>
+                  }
+                </div>
+              </div>
+
+              <div class="flex shrink-0 gap-3">
+                <button
+                  type="button"
+                  aria-label="Edit reservation"
+                  class="text-xl text-black hover:text-primary"
+                  (click)="startEdit(reservation)"
+                >
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Delete reservation"
+                  class="text-xl text-black hover:text-red-600"
+                  (click)="remove(reservation)"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      } @empty {
+        <p class="text-gray-500">No reservations yet. Add your first one!</p>
+      }
+    }
+  </section>
+</div>

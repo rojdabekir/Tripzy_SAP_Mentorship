@@ -131,3 +131,15 @@ CREATE TABLE reservations (
 );
 
 CREATE INDEX idx_reservations_trip_id_starts_at ON reservations(trip_id, starts_at);
+
+CREATE TABLE budget_items(
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	trip_id INT NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
+	item TEXT NOT NULL
+		CHECK (char_length(trim(item)) > 0 AND char_length(item) <= 120),
+	category TEXT NOT NULL DEFAULT 'other'
+		CHECK (category IN ('transport','accommodation','food','souvenirs','clothes','activities','tickets','insurance', 'fees', 'other')),
+	price NUMERIC(10, 2) NOT NULL CHECK (price >= 0)
+);
+
+CREATE INDEX idx_budget_items_trip_id ON budget_items(trip_id);

@@ -10,6 +10,7 @@ import checklist from "./routes/checklist";
 import notes from "./routes/notes";
 import activities from "./routes/activities";
 import reservations from "./routes/reservations";
+import budget from "./routes/budget";
 
 const app = express();
 app.use(cors({ origin: "http://localhost:4200" }));
@@ -23,6 +24,7 @@ app.use("/trips/:tripId/checklist", checklist);
 app.use("/trips/:tripId/notes", notes);
 app.use("/trips/:tripId/activities", activities);
 app.use("/trips/:tripId/reservations", reservations);
+app.use("/trips/:tripId/budget", budget);
 
 // Проверка, че сървърът достига базата
 app.get("/health", async (_, res) => {

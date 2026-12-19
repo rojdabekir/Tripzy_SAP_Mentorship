@@ -6,6 +6,11 @@ import { ChecklistStore } from '../../../services/checklist-store';
 import { ReservationStore } from '../../../services/reservation-store';
 import { ActivityStore } from '../../../services/activity-store';
 import { NotesStore } from '../../../services/notes-store';
+import { BudgetStore } from '../../../services/budget-store';
+
+// 1234.5 -> '1,234.50'
+const money = (value: number) =>
+  value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 @Component({
   imports: [StatCard],
@@ -19,6 +24,7 @@ export class Overview {
   private readonly reservations = inject(ReservationStore);
   private readonly activities = inject(ActivityStore);
   private readonly notes = inject(NotesStore);
+  private readonly budget = inject(BudgetStore);
 
   private readonly trip = computed(() =>
     this.store.trips().find((t) => t.id === Number(this.tripId())),
@@ -33,40 +39,46 @@ export class Overview {
           this.reservations.load(id);
           this.activities.load(id);
           this.notes.load(id);
+          this.budget.load(id);
         });
       }
     });
   }
 
-  readonly cards = computed(() => [
-    {
-      section: DASHBOARD_SECTIONS.reservations,
-      value: this.reservations.count(),
-      subtitle: this.reservations.count() ? 'Bookings' : 'No bookings yet',
-    },
-    {
-      section: DASHBOARD_SECTIONS.activities,
-      value: this.activities.count(),
-      subtitle: this.activities.count() ? 'Planned activities' : 'No activities yet',
-    },
-    {
-      section: DASHBOARD_SECTIONS.budget,
-      value: `${this.trip()?.budget ?? 0} €`,
-      subtitle: 'Planned budget',
-      progress: 0,
-    },
-    {
-      section: DASHBOARD_SECTIONS.notes,
-      value: this.notes.count(),
-      subtitle: this.notes.count() ? 'Notes' : 'No notes yet',
-    },
-    {
-      section: DASHBOARD_SECTIONS.checklist,
-      value: `${this.checklist.done()}/${this.checklist.total()}`,
-      subtitle: 'Completed',
-      progress: this.checklist.total()
-        ? Math.round((this.checklist.done() / this.checklist.total()) * 100)
-        : 0,
-    },
-  ]);
+  readonly cards = computed(() => {
+    const planned = this.trip()?.budget ?? 0;
+    const spent = this.budget.spent();
+
+    return [
+      {
+        section: DASHBOARD_SECTIONS.reservations,
+        value: this.reservations.count(),
+        subtitle: this.reservations.count() ? 'Bookings' : 'No bookings yet',
+      },
+      {
+        section: DASHBOARD_SECTIONS.activities,
+        value: this.activities.count(),
+        subtitle: this.activities.count() ? 'Planned activities' : 'No activities yet',
+      },
+      {
+        section: DASHBOARD_SECTIONS.budget,
+        value: `${money(spent)} €`,
+        subtitle: planned > 0 ? `of ${money(planned)} € planned` : 'No planned budget',
+        progress: planned > 0 ? Math.min(100, Math.round((spent / planned) * 100)) : 0,
+      },
+      {
+        section: DASHBOARD_SECTIONS.notes,
+        value: this.notes.count(),
+        subtitle: this.notes.count() ? 'Notes' : 'No notes yet',
+      },
+      {
+        section: DASHBOARD_SECTIONS.checklist,
+        value: `${this.checklist.done()}/${this.checklist.total()}`,
+        subtitle: 'Completed',
+        progress: this.checklist.total()
+          ? Math.round((this.checklist.done() / this.checklist.total()) * 100)
+          : 0,
+      },
+    ];
+  });
 }

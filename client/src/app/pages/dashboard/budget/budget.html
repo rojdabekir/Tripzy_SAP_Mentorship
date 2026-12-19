@@ -1,1 +1,156 @@
-<p>budget works!</p>
+<div class="space-y-6">
+  <!-- Обобщение -->
+  <section class="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
+    <div class="grid grid-cols-3 gap-4 text-center">
+      <div>
+        <p class="text-sm text-gray-500">Spent</p>
+        <p class="text-xl font-bold">{{ store.spent() | number: '1.2-2' }} €</p>
+      </div>
+
+      <div>
+        <p class="text-sm text-gray-500">{{ overBudget() ? 'Over budget' : 'Remaining' }}</p>
+        <p class="text-xl font-bold" [class.text-favorite]="overBudget()">
+          @if (hasPlan()) {
+            {{ (overBudget() ? -remaining() : remaining()) | number: '1.2-2' }} €
+          } @else {
+            –
+          }
+        </p>
+      </div>
+
+      <div>
+        <p class="text-sm text-gray-500">Planned</p>
+        <p class="text-xl font-bold">
+          @if (hasPlan()) {
+            {{ planned() | number: '1.2-2' }} €
+          } @else {
+            Not set
+          }
+        </p>
+      </div>
+    </div>
+
+    @if (hasPlan()) {
+      <div class="h-2 overflow-hidden rounded-full bg-mist">
+        <div
+          class="h-full rounded-full"
+          [class.bg-primary]="!overBudget()"
+          [class.bg-favorite]="overBudget()"
+          [style.width.%]="percent()"
+        ></div>
+      </div>
+    }
+
+    @if (store.byCategory().length) {
+      <ul class="space-y-1 border-t border-mist pt-3">
+        @for (row of store.byCategory(); track row.category) {
+          <li class="flex items-center justify-between text-sm">
+            <span>
+              <i class="bi {{ categories[row.category].icon }} mr-2 text-primary"></i>
+              {{ categories[row.category].label }}
+            </span>
+            <span class="font-semibold">{{ row.total | number: '1.2-2' }} €</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <!-- Форма -->
+    <form class="h-fit space-y-3 rounded-2xl bg-white p-5 shadow-sm" (ngSubmit)="save()">
+      <h2 class="text-lg font-semibold">
+        {{ editingId() === null ? 'New expense' : 'Edit expense' }}
+      </h2>
+
+      <input
+        class="form-input w-full"
+        name="item"
+        type="text"
+        placeholder="What did you spend on?"
+        maxlength="120"
+        [(ngModel)]="item"
+      />
+
+      <select class="form-input w-full" name="category" [(ngModel)]="category">
+        @for (key of categoryKeys; track key) {
+          <option [value]="key">{{ categories[key].label }}</option>
+        }
+      </select>
+
+      <input
+        class="form-input w-full"
+        name="price"
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="Price (€)"
+        [(ngModel)]="price"
+      />
+
+      @if (formError()) {
+        <p class="text-sm text-favorite">{{ formError() }}</p>
+      }
+
+      <div class="flex gap-2">
+        <button class="btn-primary" type="submit" [disabled]="saving()">
+          {{ editingId() === null ? 'Add expense' : 'Save changes' }}
+        </button>
+        @if (editingId() !== null) {
+          <button
+            class="rounded-2xl bg-gray-500 px-4 py-2 font-bold text-white transition-transform hover:scale-105"
+            type="button"
+            (click)="cancelEdit()"
+          >
+            Cancel
+          </button>
+        }
+      </div>
+    </form>
+
+    <!-- Списък -->
+    <section class="space-y-3">
+      @if (store.loading()) {
+        <p class="text-gray-500">Loading expenses...</p>
+      } @else if (store.error()) {
+        <p class="text-favorite">{{ store.error() }}</p>
+      } @else {
+        @for (entry of store.items(); track entry.id) {
+          <article
+            class="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm"
+          >
+            <div class="flex min-w-0 items-center gap-3">
+              <i class="bi {{ categories[entry.category].icon }} text-xl text-primary"></i>
+              <div class="min-w-0">
+                <p class="truncate font-semibold">{{ entry.item }}</p>
+                <p class="text-sm text-gray-500">{{ categories[entry.category].label }}</p>
+              </div>
+            </div>
+
+            <div class="flex shrink-0 items-center gap-4">
+              <span class="font-bold">{{ entry.price | number: '1.2-2' }} €</span>
+              <button
+                type="button"
+                aria-label="Edit expense"
+                class="text-xl text-black hover:text-primary"
+                (click)="startEdit(entry)"
+              >
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button
+                type="button"
+                aria-label="Delete expense"
+                class="text-xl text-black hover:text-red-500"
+                (click)="remove(entry)"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </article>
+        } @empty {
+          <p class="text-gray-500">No expenses yet. Add your first one!</p>
+        }
+      }
+    </section>
+  </div>
+</div>

@@ -39,9 +39,12 @@ services:
         condition: service_healthy
     networks:
       - tripzy_network
+    volumes:
+      - tripzy_uploads:/app/uploads
 
 volumes:
   pgdata:
+  tripzy_uploads:
 
 networks:
   tripzy_network:

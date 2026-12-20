@@ -143,3 +143,12 @@ CREATE TABLE budget_items(
 );
 
 CREATE INDEX idx_budget_items_trip_id ON budget_items(trip_id);
+
+CREATE TABLE reservation_tickets (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	reservation_id INT NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
+	title TEXT NOT NULL DEFAULT '' CHECK (char_length(title) <= 120),
+	file_name TEXT NOT NULL,
+	original_name TEXT NOT NULL CHECK (char_length(original_name) <= 255)
+);
+CREATE INDEX idx_reservation_tickets_reservation_id ON reservation_tickets(reservation_id);

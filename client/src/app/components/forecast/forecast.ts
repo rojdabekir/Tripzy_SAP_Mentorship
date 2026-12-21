@@ -1,5 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
+  afterRenderEffect,
   Component,
   computed,
   effect,
@@ -34,6 +35,8 @@ export class Forecast {
   private readonly allDays = signal<ForecastDay[]>([]);
   readonly loading = signal(true);
   readonly error = signal(false);
+  readonly overflowing = signal(false);
+
   private requestId = 0;
 
   readonly describe = describeWeather;
@@ -75,6 +78,23 @@ export class Forecast {
     effect(() => {
       const { lat, lng } = this.trip();
       untracked(() => this.load(lat, lng));
+    });
+
+    afterRenderEffect((onCleanup) => {
+      const element = this.strip()?.nativeElement;
+      this.view(); // зависимост: при нов списък от дни проверяваме пак
+
+      if (!element) {
+        return;
+      }
+
+      const update = () => this.overflowing.set(element.scrollWidth > element.clientWidth + 1);
+      update();
+
+      // При смяна на размера на екрана/прозореца
+      const observer = new ResizeObserver(update);
+      observer.observe(element);
+      onCleanup(() => observer.disconnect());
     });
   }
 

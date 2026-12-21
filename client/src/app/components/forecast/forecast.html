@@ -26,10 +26,8 @@
         </p>
       }
 
-      @let hasArrows = v.days.length > 12;
-
-      <div class="relative" [class.px-10]="hasArrows">
-        @if (hasArrows) {
+      <div class="relative" [class.px-10]="overflowing()">
+        @if (overflowing()) {
           <button
             type="button"
             aria-label="Previous days"

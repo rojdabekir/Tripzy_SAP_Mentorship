@@ -13,5 +13,9 @@
     }
   </section>
 
-  <!-- Тук после: 15-дневна прогноза, дейности и карта -->
+  @if (trip(); as currentTrip) {
+    <app-forecast [trip]="currentTrip" />
+  }
+
+  <!-- Тук после: дейности и карта -->
 </article>

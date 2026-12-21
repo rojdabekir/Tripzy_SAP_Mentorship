@@ -1,0 +1,77 @@
+@if (view()?.mode !== 'past') {
+  <section class="rounded-2xl bg-linear-to-r from-primary to-yellow-300 p-4 shadow-sm">
+    <h2 class="mb-4 flex items-center gap-2 text-lg font-bold">
+      <i class="bi bi-cloud-sun text-xl text-black"></i>
+      {{ view()?.mode === 'trip' ? 'Forecast for your trip' : '15-day forecast' }}
+    </h2>
+
+    @if (loading()) {
+      <p class="text-sm text-gray-800">Loading forecast…</p>
+    } @else if (error()) {
+      <p class="text-sm text-red-600">
+        We couldn't load the forecast right now. Please try again later.
+      </p>
+    } @else if (view(); as v) {
+      @if (v.mode === 'far') {
+        <p class="mb-4 rounded-lg bg-white/30 p-3 text-sm text-black">
+          Your trip starts on {{ trip().startDate | date: 'd MMM y' }}. The forecast for your dates
+          will be available from {{ v.availableFrom | date: 'd MMM y' }}. Meanwhile, here is the
+          weather at the destination for the next days.
+        </p>
+      }
+
+      @if (v.truncated) {
+        <p class="mb-4 text-sm text-gray-800">
+          The forecast covers only the first days of your trip. The rest will appear later.
+        </p>
+      }
+
+      @let hasArrows = v.days.length > 12;
+
+      <div class="relative" [class.px-10]="hasArrows">
+        @if (hasArrows) {
+          <button
+            type="button"
+            aria-label="Previous days"
+            class="absolute left-0 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/30 text-gray-800 shadow-md transition-transform hover:scale-110"
+            (click)="scroll(-1)"
+          >
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <button
+            type="button"
+            aria-label="Next days"
+            class="absolute right-0 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/30 text-gray-800 shadow-md transition-transform hover:scale-110"
+            (click)="scroll(1)"
+          >
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        }
+
+        <div
+          #strip
+          class="flex gap-3 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          @for (day of v.days; track day.date) {
+            @let info = describe(day.code);
+            <article
+              class="flex w-28 shrink-0 flex-col items-center gap-1 rounded-xl bg-white/30 border-none p-3 text-center"
+            >
+              <p class="font-bold">{{ day.date | date: 'EEE' }}</p>
+              <p class="text-xs text-gray-800">{{ day.date | date: 'dd/MM' }}</p>
+              <i class="bi {{ info.icon }} my-1 text-3xl text-black"></i>
+              <p class="text-xs text-gray-800">{{ info.label }}</p>
+              <p class="font-bold">
+                {{ day.max }}° <span class="font-normal text-gray-800">/ {{ day.min }}°</span>
+              </p>
+              <p class="text-xs text-gray-800">
+                <i class="bi bi-droplet"></i> {{ day.precipitation | number: '1.0-1' }} mm
+              </p>
+              <p class="text-xs text-gray-800"><i class="bi bi-wind"></i> {{ day.wind }} km/h</p>
+            </article>
+          }
+        </div>
+      </div>
+    }
+  </section>
+}

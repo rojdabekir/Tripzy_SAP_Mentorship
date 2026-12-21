@@ -25,7 +25,9 @@ export class CreateTripForm {
   readonly prefill = input<CreateTripPrefill | null>(null);
   readonly cancelled = output<void>();
   readonly submitted = output<CreateTripFormSubmission>();
+  readonly edited = output<void>();
   readonly serverError = input('');
+  readonly serverErrorField = input<'city' | 'country' | ''>('');
   readonly errorMessage = signal('');
 
   readonly trip = input<Trip | null>(null);

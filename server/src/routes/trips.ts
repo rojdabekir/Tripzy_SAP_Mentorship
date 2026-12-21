@@ -1,7 +1,10 @@
 import { Router } from "express";
 import { pool } from "../db";
 import { requireAuth } from "../middleware/auth";
-import { resolveDestination } from "../services/destination-resolver";
+import {
+  DestinationError,
+  resolveDestination,
+} from "../services/destination-resolver";
 
 const VALID_TRANSPORTS = ["plane", "train", "bus", "car", "ship"];
 
@@ -184,11 +187,14 @@ router.post("/", requireAuth, async (req, res) => {
 
     return res.status(201).json(rows[0]);
   } catch (error) {
-    console.error("Error creating trip:", error);
+    if (error instanceof DestinationError) {
+      return res
+        .status(error.status)
+        .json({ message: error.message, field: error.field });
+    }
 
-    return res.status(500).json({
-      message: "Could not create trip.",
-    });
+    console.error("Error creating trip:", error);
+    return res.status(500).json({ message: "Could not create trip." });
   }
 });
 

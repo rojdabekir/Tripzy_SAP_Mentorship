@@ -16,6 +16,7 @@ interface NominatimResult {
   lat: string;
   lon: string;
   address?: {
+    country?: string;
     country_code?: string;
   };
 }
@@ -38,6 +39,19 @@ interface UnsplashPhoto {
 interface UnsplashResponse {
   results: UnsplashPhoto[];
 }
+
+export class DestinationError extends Error {
+  status: number;
+  field?: "city" | "country";
+
+  constructor(status: number, message: string, field?: "city" | "country") {
+    super(message);
+    this.status = status;
+    this.field = field;
+  }
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function addUnsplashAttributionParams(url: string): string {
   const result = new URL(url);
@@ -90,41 +104,96 @@ async function findExistingDestination(
   };
 }
 
+async function searchNominatim(
+  params: Record<string, string>,
+  limit = 1,
+): Promise<NominatimResult[]> {
+  const contactEmail = process.env.NOMINATIM_CONTACT_EMAIL;
+
+  const url = new URL("https://nominatim.openstreetmap.org/search");
+  for (const [key, value] of Object.entries(params)) {
+    url.searchParams.set(key, value);
+  }
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("limit", String(limit));
+  url.searchParams.set("accept-language", "en");
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      headers: {
+        "User-Agent": `TripzyTravelPlanner/1.0${contactEmail ? ` (${contactEmail})` : ""}`,
+      },
+    });
+  } catch {
+    throw new DestinationError(
+      502,
+      "The location service is unavailable. Please try again in a moment.",
+    );
+  }
+
+  if (!response.ok) {
+    throw new DestinationError(
+      502,
+      "The location service is unavailable. Please try again in a moment.",
+    );
+  }
+
+  return (await response.json()) as NominatimResult[];
+}
+
 async function findLocation(
   city: string,
   country: string,
 ): Promise<{ countryCode: string; lat: number; lng: number }> {
-  const contactEmail = process.env.NOMINATIM_CONTACT_EMAIL;
-
-  const url = new URL("https://nominatim.openstreetmap.org/search");
-  url.searchParams.set("city", city);
-  url.searchParams.set("country", country);
-  url.searchParams.set("format", "jsonv2");
-  url.searchParams.set("addressdetails", "1");
-  url.searchParams.set("limit", "1");
-
-  const response = await fetch(url, {
-    headers: {
-      "User-Agent": `TripzyTravelPlanner/1.0${contactEmail ? ` (${contactEmail})` : ""}`,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error("Could not retrieve location information.");
-  }
-
-  const results = (await response.json()) as NominatimResult[];
+  const results = await searchNominatim({ city, country });
   const location = results[0];
 
-  if (!location?.address?.country_code) {
-    throw new Error("The city and country could not be found.");
+  if (location?.address?.country_code) {
+    return {
+      countryCode: location.address.country_code.toUpperCase(),
+      lat: Number(location.lat),
+      lng: Number(location.lon),
+    };
   }
 
-  return {
-    countryCode: location.address.country_code.toUpperCase(),
-    lat: Number(location.lat),
-    lng: Number(location.lon),
-  };
+  // 1) Съществува ли държавата?
+  await sleep(1100);
+  const countryResults = await searchNominatim({ country });
+  if (countryResults.length === 0) {
+    throw new DestinationError(
+      400,
+      `We couldn't find a country named "${country}". Please check the spelling.`,
+      "country",
+    );
+  }
+
+  // 2) Държавата е вярна. Има ли град с това име в друга държава?
+  await sleep(1100);
+  const cityResults = await searchNominatim({ city }, 5);
+  const otherCountries = [
+    ...new Set(
+      cityResults
+        .map((result) => result.address?.country)
+        .filter((name): name is string => Boolean(name)),
+    ),
+  ];
+
+  if (otherCountries.length > 0) {
+    throw new DestinationError(
+      400,
+      `We couldn't find "${city}" in ${country}. A place with this name exists in: ${otherCountries.join(", ")}.`,
+      "city",
+    );
+  }
+
+  // 3) Няма такъв град никъде, най-вероятно е правописна грешка
+  throw new DestinationError(
+    400,
+    `We couldn't find a city named "${city}". Please check the spelling.`,
+    "city",
+  );
 }
 
 async function findDestinationImage(
@@ -147,21 +216,29 @@ async function findDestinationImage(
   url.searchParams.set("orientation", "landscape");
   url.searchParams.set("per_page", "1");
 
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Client-ID ${accessKey}`,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error("Could not retrieve a destination image.");
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      headers: {
+        Authorization: `Client-ID ${accessKey}`,
+      },
+    });
+  } catch {
+    throw new DestinationError(
+      502,
+      "We couldn't load a photo for this destination. Please try again.",
+    );
   }
 
   const data = (await response.json()) as UnsplashResponse;
   const photo = data.results[0];
 
   if (!photo) {
-    throw new Error("No suitable image was found for this destination.");
+    throw new DestinationError(
+      400,
+      "We couldn't find a photo for this destination. Try a bigger nearby city.",
+      "city",
+    );
   }
 
   return {
@@ -182,10 +259,8 @@ export async function resolveDestination(
     return existingDestination;
   }
 
-  const [location, photo] = await Promise.all([
-    findLocation(city, country),
-    findDestinationImage(city, country),
-  ]);
+  const location = await findLocation(city, country);
+  const photo = await findDestinationImage(city, country);
 
   return {
     countryCode: location.countryCode,

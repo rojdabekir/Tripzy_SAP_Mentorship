@@ -19,14 +19,15 @@ export class App {
   @HostListener('document:keydown.escape')
   onEscape() {
     this.authModal.close();
-    this.createTripModal.close();
+    this.closeCreateTrip();
   }
 
   readonly tripStore = inject(TripStore);
   readonly createTripError = signal('');
+  readonly createTripErrorField = signal<'city' | 'country' | ''>('');
 
   async onCreateTrip(submission: CreateTripFormSubmission) {
-    this.createTripError.set('');
+    this.clearCreateTripError();
 
     try {
       const editing = this.createTripModal.editingTrip();
@@ -51,12 +52,25 @@ export class App {
           budget: submission.budget,
         });
       }
-      this.createTripModal.close();
+      this.closeCreateTrip();
     } catch (error: any) {
       console.error('Error saving trip:', error);
       this.createTripError.set(
         error?.error?.message ?? 'Something went wrong while saving your trip. Please try again.',
       );
+
+      const field = error?.error?.field;
+      this.createTripErrorField.set(field === 'city' || field === 'country' ? field : '');
     }
+  }
+
+  closeCreateTrip() {
+    this.clearCreateTripError();
+    this.createTripModal.close();
+  }
+
+  clearCreateTripError() {
+    this.createTripError.set('');
+    this.createTripErrorField.set('');
   }
 }

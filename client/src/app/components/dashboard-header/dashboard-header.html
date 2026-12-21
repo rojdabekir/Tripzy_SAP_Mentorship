@@ -4,6 +4,14 @@
 >
   <!-- Section navigation -->
   <div class="flex items-center gap-2">
+    <button
+      type="button"
+      class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/30 text-2xl text-white transition-transform hover:scale-105 lg:hidden"
+      aria-label="Open menu"
+      (click)="menuClick.emit()"
+    >
+      <i class="bi bi-list"></i>
+    </button>
     <a
       [routerLink]="['/dashboard', trip().id]"
       class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/30 text-xl text-white transition-transform hover:scale-105"

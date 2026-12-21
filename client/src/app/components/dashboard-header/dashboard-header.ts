@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, input, computed } from '@angular/core';
+import { Component, input, computed, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Trip } from '../../models/trip';
 
@@ -11,6 +11,7 @@ import { Trip } from '../../models/trip';
 export class DashboardHeader {
   trip = input.required<Trip>();
   title = input('Dashboard');
+  menuClick = output<void>();
 
   backgroundImage = computed(
     () => `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${this.trip().image}')`,

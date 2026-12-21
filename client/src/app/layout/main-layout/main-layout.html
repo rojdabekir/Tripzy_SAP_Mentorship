@@ -8,7 +8,15 @@
   <div class="flex min-w-0 flex-1 flex-col">
     @if (isDashboard()) {
       @if (dashboardTrip(); as selectedTrip) {
-        <app-dashboard-header [trip]="selectedTrip" [title]="dashboardTitle()" />
+        <app-dashboard-header
+          [trip]="selectedTrip"
+          [title]="dashboardTitle()"
+          (menuClick)="toggleSidebar()"
+        />
+      } @else {
+        <app-page-header (menuClick)="toggleSidebar()">
+          <h1 class="text-2xl font-bold text-ink sm:text-3xl">Trip dashboard</h1>
+        </app-page-header>
       }
     } @else {
       <app-page-header (menuClick)="toggleSidebar()">

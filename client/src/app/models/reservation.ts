@@ -107,7 +107,17 @@ export interface Reservation {
   toPlace: string | null;
   transportType: TransportType | null;
   mealType: MealType | null;
+  tickets: ReservationTicket[];
 }
 
-// какво се праща към сървъра (без id)
-export type ReservationInput = Omit<Reservation, 'id'>;
+export interface ReservationTicket {
+  id: number;
+  title: string;
+  fileName: string;
+}
+
+// какво се праща към сървъра (без id и снимките)
+export type ReservationInput = Omit<Reservation, 'id' | 'tickets'>;
+
+// ВАЖНО: трябва да съвпада с TICKET_CATEGORIES в server/src/routes/reservations.ts
+export const TICKET_CATEGORIES: ReservationCategory[] = ['transport', 'event'];

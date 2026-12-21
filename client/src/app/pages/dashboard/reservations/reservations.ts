@@ -1,6 +1,16 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  HostListener,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MEAL_TYPE_KEYS,
@@ -15,8 +25,23 @@ import {
   TRANSPORT_TYPE_KEYS,
   TRANSPORT_TYPES,
   TransportType,
+  TICKET_CATEGORIES,
+  ReservationTicket,
 } from '../../../models/reservation';
 import { ReservationStore } from '../../../services/reservation-store';
+
+// Ограниченията за снимките
+const MAX_PHOTOS = 10;
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+// Снимка, избрана във формата, но още непратена към сървъра
+interface PendingPhoto {
+  key: number;
+  file: File;
+  title: string;
+  previewUrl: string;
+}
 
 @Component({
   selector: 'app-reservations',
@@ -52,8 +77,23 @@ export class Reservations {
   protected saving = signal(false);
   protected formError = signal<string | null>(null);
 
+  protected pending = signal<PendingPhoto[]>([]);
+  protected photoError = signal<string | null>(null);
+
+  protected viewer = signal<{ url: string | null; loading: boolean } | null>(null);
+  private nextKey = 0;
+  private viewSeq = 0;
+
   // конфигурацията на избраната категория (кои полета, какви етикети)
   protected config = computed(() => RESERVATION_CATEGORIES[this.category()]);
+
+  protected canHaveTickets = computed(() => TICKET_CATEGORIES.includes(this.category()));
+
+  protected existingTickets = computed<ReservationTicket[]>(() => {
+    const id = this.editingId();
+    if (id === null) return [];
+    return this.store.reservations().find((r) => r.id === id)?.tickets ?? [];
+  });
 
   // Групира подредения списък по ден на началото
   protected days = computed(() => {
@@ -72,6 +112,17 @@ export class Reservations {
       const id = this.tripId();
       untracked(() => this.store.load(id));
     });
+
+    // освобождава временните адреси на снимките, когато страницата се затвори
+    inject(DestroyRef).onDestroy(() => {
+      this.pending().forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+      this.revokeViewerUrl();
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape() {
+    this.closePhoto();
   }
 
   protected has(field: ReservationField): boolean {
@@ -171,13 +222,22 @@ export class Reservations {
 
     this.saving.set(true);
     this.formError.set(null);
+    this.photoError.set(null);
 
     try {
       const editing = this.editingId();
-      if (editing === null) {
-        await this.store.add(this.tripId(), input);
-      } else {
-        await this.store.update(this.tripId(), editing, input);
+      const saved =
+        editing === null
+          ? await this.store.add(this.tripId(), input)
+          : await this.store.update(this.tripId(), editing, input);
+      this.editingId.set(saved.id);
+
+      if (this.canHaveTickets()) {
+        const failure = await this.uploadPending(saved.id);
+        if (failure) {
+          this.formError.set(failure);
+          return;
+        }
       }
       this.resetForm();
     } catch (error) {
@@ -188,6 +248,7 @@ export class Reservations {
   }
 
   protected startEdit(reservation: Reservation) {
+    this.clearPending();
     this.editingId.set(reservation.id);
     this.category.set(reservation.category);
     this.title.set(reservation.title);
@@ -199,6 +260,7 @@ export class Reservations {
     this.transportType.set(reservation.transportType ?? '');
     this.mealType.set(reservation.mealType ?? '');
     this.formError.set(null);
+    this.photoError.set(null);
   }
 
   protected cancelEdit() {
@@ -213,6 +275,138 @@ export class Reservations {
     } catch (error) {
       this.formError.set(this.errorMessage(error, 'Could not delete the reservation.'));
     }
+  }
+
+  protected onFilesSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = ''; // за да може същият файл да се избере отново
+
+    const errors: string[] = [];
+    const accepted: PendingPhoto[] = [];
+    let room = MAX_PHOTOS - this.existingTickets().length - this.pending().length;
+
+    for (const file of files) {
+      if (!PHOTO_TYPES.includes(file.type)) {
+        errors.push(`${file.name}: only JPG, PNG or WebP images are allowed.`);
+        continue;
+      }
+      if (file.size > MAX_PHOTO_BYTES) {
+        errors.push(`${file.name}: the photo must be up to 5 MB.`);
+        continue;
+      }
+      if (room <= 0) {
+        errors.push(`You can attach up to ${MAX_PHOTOS} photos.`);
+        break;
+      }
+      accepted.push({
+        key: this.nextKey++,
+        file,
+        title: '',
+        previewUrl: URL.createObjectURL(file),
+      });
+      room--;
+    }
+
+    this.photoError.set(errors.length ? errors.join(' ') : null);
+    if (accepted.length) this.pending.update((list) => [...list, ...accepted]);
+  }
+
+  protected setPendingTitle(key: number, event: Event) {
+    const title = (event.target as HTMLInputElement).value;
+    this.pending.update((list) => list.map((p) => (p.key === key ? { ...p, title } : p)));
+  }
+
+  protected removePending(key: number) {
+    const photo = this.pending().find((p) => p.key === key);
+    if (photo) URL.revokeObjectURL(photo.previewUrl);
+    this.pending.update((list) => list.filter((p) => p.key !== key));
+  }
+
+  // --- Снимки: вече качени ---
+
+  protected viewExisting(ticket: ReservationTicket) {
+    const reservationId = this.editingId();
+    if (reservationId !== null) this.openPhoto(reservationId, ticket.id);
+  }
+
+  protected async renameTicket(ticket: ReservationTicket, event: Event) {
+    const input = event.target as HTMLInputElement;
+    const title = input.value.trim();
+    const reservationId = this.editingId();
+
+    if (reservationId === null || title === ticket.title) return;
+
+    this.photoError.set(null);
+    try {
+      await this.store.renameTicket(this.tripId(), reservationId, ticket.id, title);
+    } catch (error) {
+      input.value = ticket.title;
+      this.photoError.set(this.errorMessage(error, 'Could not rename the photo.'));
+    }
+  }
+
+  protected async deleteExisting(ticket: ReservationTicket) {
+    const reservationId = this.editingId();
+    if (reservationId === null || !confirm('Delete this photo?')) return;
+
+    this.photoError.set(null);
+    try {
+      await this.store.deleteTicket(this.tripId(), reservationId, ticket.id);
+    } catch (error) {
+      this.photoError.set(this.errorMessage(error, 'Could not delete the photo.'));
+    }
+  }
+
+  // --- Модал със снимката ---
+
+  protected async openPhoto(reservationId: number, ticketId: number) {
+    const seq = ++this.viewSeq;
+    this.revokeViewerUrl();
+    this.viewer.set({ url: null, loading: true });
+
+    try {
+      const blob = await this.store.loadTicketImage(this.tripId(), reservationId, ticketId);
+      if (seq !== this.viewSeq) return; // междувременно е затворен или е отворена друга
+      this.viewer.set({ url: URL.createObjectURL(blob), loading: false });
+    } catch {
+      if (seq === this.viewSeq) this.viewer.set({ url: null, loading: false });
+    }
+  }
+
+  protected closePhoto() {
+    this.viewSeq++;
+    this.revokeViewerUrl();
+    this.viewer.set(null);
+  }
+
+  private revokeViewerUrl() {
+    const url = this.viewer()?.url;
+    if (url) URL.revokeObjectURL(url);
+  }
+
+  // Качва избраните снимки една по една. Връща текст на грешката или null.
+  private async uploadPending(reservationId: number): Promise<string | null> {
+    const failed: PendingPhoto[] = [];
+    let message: string | null = null;
+
+    for (const photo of this.pending()) {
+      try {
+        await this.store.uploadTicket(this.tripId(), reservationId, photo.file, photo.title.trim());
+        URL.revokeObjectURL(photo.previewUrl);
+      } catch (error) {
+        failed.push(photo);
+        message = this.errorMessage(error, `Could not upload ${photo.file.name}.`);
+      }
+    }
+
+    this.pending.set(failed); // неуспешните остават, за да се опита пак
+    return message === null ? null : `The reservation was saved, but: ${message}`;
+  }
+
+  private clearPending() {
+    this.pending().forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+    this.pending.set([]);
   }
 
   // Текущата стойност на поле от формата като низ
@@ -253,5 +447,7 @@ export class Reservations {
     this.transportType.set('');
     this.mealType.set('');
     this.formError.set(null);
+    this.photoError.set(null);
+    this.clearPending();
   }
 }

@@ -1,120 +1,219 @@
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-  <!-- Форма -->
-  <form class="h-fit space-y-3 rounded-2xl bg-white p-5 shadow-sm" (ngSubmit)="save()">
-    <h2 class="text-lg font-semibold">
-      {{ editingId() === null ? 'New reservation' : 'Edit reservation' }}
-    </h2>
+  <!-- Лява колона: форма + снимки -->
+  <div class="h-fit space-y-4">
+    <form class="space-y-3 rounded-2xl bg-white p-5 shadow-sm" (ngSubmit)="save()">
+      <h2 class="text-lg font-semibold">
+        {{ editingId() === null ? 'New reservation' : 'Edit reservation' }}
+      </h2>
 
-    <select class="form-input w-full" name="category" [(ngModel)]="category">
-      @for (key of categoryKeys; track key) {
-        <option [value]="key">{{ categories[key].label }}</option>
+      <select class="form-input w-full" name="category" [(ngModel)]="category">
+        @for (key of categoryKeys; track key) {
+          <option [value]="key">{{ categories[key].label }}</option>
+        }
+      </select>
+
+      <input
+        class="form-input w-full"
+        name="title"
+        type="text"
+        placeholder="Name (hotel, airline, restaurant...)"
+        maxlength="120"
+        [(ngModel)]="title"
+      />
+
+      @if (has('transportType')) {
+        <select class="form-input w-full" name="transportType" [(ngModel)]="transportType">
+          <option value="">{{ fieldLabel('transportType') }}...</option>
+          @for (key of transportTypeKeys; track key) {
+            <option [value]="key">{{ transportTypes[key].label }}</option>
+          }
+        </select>
       }
-    </select>
 
-    <input
-      class="form-input w-full"
-      name="title"
-      type="text"
-      placeholder="Name (hotel, airline, restaurant...)"
-      maxlength="120"
-      [(ngModel)]="title"
-    />
+      @if (has('fromPlace')) {
+        <input
+          class="form-input w-full"
+          name="fromPlace"
+          type="text"
+          [placeholder]="fieldLabel('fromPlace')"
+          [(ngModel)]="fromPlace"
+        />
+      }
 
-    @if (has('transportType')) {
-      <select class="form-input w-full" name="transportType" [(ngModel)]="transportType">
-        <option value="">{{ fieldLabel('transportType') }}...</option>
-        @for (key of transportTypeKeys; track key) {
-          <option [value]="key">{{ transportTypes[key].label }}</option>
-        }
-      </select>
-    }
+      @if (has('toPlace')) {
+        <input
+          class="form-input w-full"
+          name="toPlace"
+          type="text"
+          [placeholder]="fieldLabel('toPlace')"
+          [(ngModel)]="toPlace"
+        />
+      }
 
-    @if (has('fromPlace')) {
-      <input
-        class="form-input w-full"
-        name="fromPlace"
-        type="text"
-        [placeholder]="fieldLabel('fromPlace')"
-        [(ngModel)]="fromPlace"
-      />
-    }
+      @if (has('location')) {
+        <input
+          class="form-input w-full"
+          name="location"
+          type="text"
+          [placeholder]="isRequired('location') ? 'Location' : 'Location (optional)'"
+          [(ngModel)]="location"
+        />
+      }
 
-    @if (has('toPlace')) {
-      <input
-        class="form-input w-full"
-        name="toPlace"
-        type="text"
-        [placeholder]="fieldLabel('toPlace')"
-        [(ngModel)]="toPlace"
-      />
-    }
+      @if (has('mealType')) {
+        <select class="form-input w-full" name="mealType" [(ngModel)]="mealType">
+          <option value="">{{ fieldLabel('mealType') }}...</option>
+          @for (key of mealTypeKeys; track key) {
+            <option [value]="key">{{ mealTypes[key] }}</option>
+          }
+        </select>
+      }
 
-    @if (has('location')) {
-      <input
-        class="form-input w-full"
-        name="location"
-        type="text"
-        [placeholder]="isRequired('location') ? 'Location' : 'Location (optional)'"
-        [(ngModel)]="location"
-      />
-    }
-
-    @if (has('mealType')) {
-      <select class="form-input w-full" name="mealType" [(ngModel)]="mealType">
-        <option value="">{{ fieldLabel('mealType') }}...</option>
-        @for (key of mealTypeKeys; track key) {
-          <option [value]="key">{{ mealTypes[key] }}</option>
-        }
-      </select>
-    }
-
-    <div>
-      <label class="mb-1 block text-sm text-gray-500" for="reservation-start">
-        {{ config().startLabel }}
-      </label>
-      <input
-        id="reservation-start"
-        class="form-input w-full"
-        name="startsAt"
-        type="datetime-local"
-        [(ngModel)]="startsAt"
-      />
-    </div>
-
-    @if (has('endsAt')) {
       <div>
-        <label class="mb-1 block text-sm text-gray-500" for="reservation-end">
-          {{ fieldLabel('endsAt') }}{{ isRequired('endsAt') ? '' : ' (optional)' }}
+        <label class="mb-1 block text-sm text-gray-500" for="reservation-start">
+          {{ config().startLabel }}
         </label>
         <input
-          id="reservation-end"
+          id="reservation-start"
           class="form-input w-full"
-          name="endsAt"
+          name="startsAt"
           type="datetime-local"
-          [(ngModel)]="endsAt"
+          [(ngModel)]="startsAt"
         />
       </div>
-    }
 
-    @if (formError()) {
-      <p class="text-sm text-favorite">{{ formError() }}</p>
-    }
-
-    <div class="flex gap-2">
-      <button class="btn-primary" type="submit" [disabled]="saving()">
-        {{ editingId() === null ? 'Add reservation' : 'Save changes' }}
-      </button>
-      @if (editingId() !== null) {
-        <button
-          class="rounded-2xl bg-gray-500 px-4 py-2 font-bold text-white transition-transform hover:scale-105"
-          type="button"
-          (click)="cancelEdit()"
-        >
-          Cancel
-        </button>
+      @if (has('endsAt')) {
+        <div>
+          <label class="mb-1 block text-sm text-gray-500" for="reservation-end">
+            {{ fieldLabel('endsAt') }}{{ isRequired('endsAt') ? '' : ' (optional)' }}
+          </label>
+          <input
+            id="reservation-end"
+            class="form-input w-full"
+            name="endsAt"
+            type="datetime-local"
+            [(ngModel)]="endsAt"
+          />
+        </div>
       }
-    </div>
-  </form>
+
+      @if (formError()) {
+        <p class="text-sm text-favorite">{{ formError() }}</p>
+      }
+
+      <div class="flex gap-2">
+        <button class="btn-primary" type="submit" [disabled]="saving()">
+          {{ editingId() === null ? 'Add reservation' : 'Save changes' }}
+        </button>
+        @if (editingId() !== null) {
+          <button
+            class="rounded-2xl bg-gray-500 px-4 py-2 font-bold text-white transition-transform hover:scale-105"
+            type="button"
+            (click)="cancelEdit()"
+          >
+            Cancel
+          </button>
+        }
+      </div>
+    </form>
+
+    <!-- Снимки на билети (извън формата) -->
+    @if (canHaveTickets()) {
+      <div class="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-semibold">Ticket photos</h2>
+
+        <!-- вече качени (при редакция) -->
+        @for (ticket of existingTickets(); track ticket.id) {
+          <div class="flex items-start gap-3">
+            <button
+              type="button"
+              aria-label="View photo"
+              class="mt-1 block max-w-full truncate text-left text-xl text-black hover:text-primary"
+              (click)="viewExisting(ticket)"
+            >
+              <i class="bi bi-image"></i>
+            </button>
+
+            <div class="min-w-0 flex-1">
+              <input
+                class="form-input w-full"
+                type="text"
+                maxlength="120"
+                placeholder="Title (optional)"
+                [value]="ticket.title"
+                (change)="renameTicket(ticket, $event)"
+              />
+              <button
+                type="button"
+                class="mt-1 block max-w-full truncate text-left text-xs text-gray-500 hover:text-primary"
+                (click)="viewExisting(ticket)"
+              >
+                {{ ticket.fileName }}
+              </button>
+            </div>
+            <button
+              type="button"
+              aria-label="Delete photo"
+              class="flex h-9 shrink-0 items-center text-xl text-black hover:text-red-600"
+              (click)="deleteExisting(ticket)"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        }
+
+        <!-- избрани, още не качени -->
+        @for (photo of pending(); track photo.key) {
+          <div class="flex items-start gap-3">
+            <img [src]="photo.previewUrl" alt="" class="h-9 w-9 shrink-0 rounded-lg object-cover" />
+            <div class="min-w-0 flex-1">
+              <input
+                class="form-input w-full"
+                type="text"
+                maxlength="120"
+                placeholder="Title (optional)"
+                [value]="photo.title"
+                (input)="setPendingTitle(photo.key, $event)"
+              />
+              <p class="mt-1 truncate text-xs text-gray-500">{{ photo.file.name }}</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Remove photo"
+              class="flex h-9 shrink-0 items-center text-xl text-black hover:text-red-600"
+              (click)="removePending(photo.key)"
+            >
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        }
+
+        <label
+          class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary px-4 py-3 text-sm font-semibold text-ink transition-transform hover:scale-105"
+        >
+          <i class="bi bi-cloud-arrow-up text-lg"></i>
+          Choose photos
+          <input
+            class="sr-only"
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            (change)="onFilesSelected($event)"
+          />
+        </label>
+        <p class="text-xs text-gray-500">JPG, PNG or WebP, up to 5 MB each (max 10).</p>
+
+        @if (photoError()) {
+          <p class="text-sm text-favorite">{{ photoError() }}</p>
+        }
+        @if (pending().length) {
+          <p class="text-sm text-gray-500">
+            The photos will be uploaded when you save the reservation.
+          </p>
+        }
+      </div>
+    }
+  </div>
 
   <!-- Списък по дни -->
   <section class="space-y-5">
@@ -140,6 +239,27 @@
                   </p>
                   @if (details(reservation)) {
                     <p class="text-sm text-gray-500">{{ details(reservation) }}</p>
+                  }
+
+                  <!-- снимки на билета: клик отваря модала -->
+                  @if (reservation.tickets.length) {
+                    <div class="mt-2 flex flex-wrap gap-2">
+                      @for (ticket of reservation.tickets; track ticket.id) {
+                        <button
+                          type="button"
+                          class="flex max-w-full items-center gap-1.5 rounded-lg bg-mist px-2 py-1 text-xs hover:text-primary"
+                          (click)="openPhoto(reservation.id, ticket.id)"
+                        >
+                          <i class="bi bi-image"></i>
+                          <span class="truncate font-medium">
+                            {{ ticket.title || ticket.fileName }}
+                          </span>
+                          @if (ticket.title) {
+                            <span class="truncate text-gray-500">{{ ticket.fileName }}</span>
+                          }
+                        </button>
+                      }
+                    </div>
                   }
                 </div>
               </div>
@@ -171,3 +291,35 @@
     }
   </section>
 </div>
+
+<!-- Модал със снимката -->
+@if (viewer(); as v) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+    role="dialog"
+    aria-modal="true"
+    (click)="closePhoto()"
+  >
+    <button
+      type="button"
+      aria-label="Close"
+      class="absolute right-4 top-4 text-3xl text-white"
+      (click)="closePhoto()"
+    >
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+    @if (v.loading) {
+      <p class="text-white">Loading...</p>
+    } @else if (v.url) {
+      <img
+        [src]="v.url"
+        alt="Ticket photo"
+        class="max-h-[90vh] max-w-full rounded-lg object-contain"
+        (click)="$event.stopPropagation()"
+      />
+    } @else {
+      <p class="text-white">Could not load the photo.</p>
+    }
+  </div>
+}

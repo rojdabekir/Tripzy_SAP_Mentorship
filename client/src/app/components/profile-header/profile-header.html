@@ -22,4 +22,25 @@
       <i class="bi bi-pencil-square"></i>
     </button>
   </div>
+} @else if (!authenticated()) {
+  <div class="flex items-center gap-4 sm:gap-5">
+    <div
+      class="flex size-16 shrink-0 items-center justify-center rounded-full bg-white/30 text-3xl text-white sm:size-25 sm:text-5xl"
+    >
+      <i class="bi bi-person"></i>
+    </div>
+
+    <div class="min-w-0">
+      <h1 class="text-xl font-bold text-white sm:text-3xl">Hello, guest!</h1>
+      <p class="text-white sm:text-lg">Sign in to see your profile and your trips.</p>
+    </div>
+
+    <button
+      type="button"
+      class="ml-auto shrink-0 rounded-xl bg-primary px-4 py-2 font-bold text-black transition-transform hover:scale-105"
+      (click)="signIn()"
+    >
+      Sign in
+    </button>
+  </div>
 }

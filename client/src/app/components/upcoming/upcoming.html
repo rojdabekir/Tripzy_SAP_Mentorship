@@ -1,0 +1,46 @@
+@let v = view();
+
+<section class="h-full rounded-2xl bg-white p-4 shadow-sm">
+  <h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-ink">
+    <i class="bi bi-calendar-check text-xl"></i>
+    {{ v.passed && v.items.length > 0 ? 'Past activities' : 'Upcoming activities' }}
+  </h2>
+
+  @if (v.items.length === 0) {
+    <p class="text-sm text-gray-800">
+      Nothing planned yet. Add activities or reservations and the next ones will show up here.
+    </p>
+  } @else {
+    <ul class="flex flex-col gap-3">
+      @for (item of v.items; track item.id) {
+        <li class="flex items-center gap-3" [class.opacity-60]="v.passed">
+          <span
+            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-lg text-white"
+          >
+            <i [class]="item.icon"></i>
+          </span>
+
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-semibold">{{ item.title }}</p>
+            <p class="text-xs text-gray-800">{{ item.label }}</p>
+          </div>
+
+          <div class="shrink-0 text-right text-xs text-gray-800">
+            <p>{{ item.date | date: 'EEE dd MMM' }}</p>
+            @if (item.time) {
+              <p>{{ item.time }}</p>
+            }
+          </div>
+
+          @if (v.passed) {
+            <span
+              class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-800"
+            >
+              Passed
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

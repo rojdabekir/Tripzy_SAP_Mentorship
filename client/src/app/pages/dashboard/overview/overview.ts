@@ -8,13 +8,14 @@ import { ActivityStore } from '../../../services/activity-store';
 import { NotesStore } from '../../../services/notes-store';
 import { BudgetStore } from '../../../services/budget-store';
 import { Forecast } from '../../../components/forecast/forecast';
+import { Upcoming } from '../../../components/upcoming/upcoming';
 
 // 1234.5 -> '1,234.50'
 const money = (value: number) =>
   value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 @Component({
-  imports: [StatCard, Forecast],
+  imports: [StatCard, Forecast, Upcoming],
   selector: 'app-overview',
   templateUrl: './overview.html',
 })

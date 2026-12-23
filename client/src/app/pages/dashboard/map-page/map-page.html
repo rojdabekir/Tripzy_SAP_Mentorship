@@ -1,0 +1,86 @@
+<article class="flex flex-col gap-4">
+  <!-- Филтър по дни -->
+  <div class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <button
+      type="button"
+      class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold shadow-sm transition-transform hover:scale-105"
+      [class]="selectedDay() === null ? 'bg-primary text-black' : 'bg-white text-gray-800'"
+      (click)="selectDay(null)"
+    >
+      All
+    </button>
+
+    @for (day of days(); track day) {
+      <button
+        type="button"
+        class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold shadow-sm transition-transform hover:scale-105"
+        [class]="selectedDay() === day ? 'bg-primary text-black' : 'bg-white text-gray-800'"
+        (click)="selectDay(day)"
+      >
+        {{ day | date: 'EEE dd/MM' }}
+      </button>
+    }
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-[20rem_1fr]">
+    <!-- Списък с места -->
+    <section
+      class="order-2 flex max-h-[60vh] flex-col rounded-2xl bg-white p-4 shadow-sm lg:order-1 lg:h-[65vh] lg:max-h-none"
+    >
+      <h2 class="mb-3 flex items-center gap-2 text-lg font-bold text-ink">
+        <i class="bi bi-geo-alt text-xl"></i>
+        Places
+        <span class="ml-auto text-sm font-normal text-gray-800">{{ points().length }}</span>
+      </h2>
+
+      @if (points().length === 0) {
+        <p class="text-sm text-gray-800">
+          No places for this selection. Add a location to an activity or a reservation and it will
+          show up here.
+        </p>
+      } @else {
+        <ul class="flex flex-col gap-1 overflow-y-auto">
+          @for (point of points(); track point.id) {
+            <li>
+              <button
+                type="button"
+                class="flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-gray-100"
+                [class.bg-gray-100]="selectedId() === point.id"
+                (click)="select(point.id)"
+              >
+                <span
+                  class="size-3 shrink-0 rounded-full"
+                  [class]="point.kind === 'activity' ? 'bg-green-600' : 'bg-orange-500'"
+                ></span>
+
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate font-semibold">{{ point.title }}</span>
+                  <span class="block text-xs text-gray-800">{{ point.label }}</span>
+                </span>
+
+                <span class="shrink-0 text-right text-xs text-gray-800">
+                  <span class="block">{{ point.date | date: 'EEE dd MMM' }}</span>
+                  @if (point.time) {
+                    <span class="block">{{ point.time }}</span>
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (unlocated().length > 0) {
+        <p class="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+          We couldn't find these places on the map: {{ unlocated().join(', ') }}. Try a more exact
+          name or an address.
+        </p>
+      }
+    </section>
+
+    <!-- Карта -->
+    <div class="order-1 h-[60vh] lg:order-2 lg:h-[65vh]">
+      <app-trip-map [points]="points()" [center]="center()" [selectedId]="selectedId()" />
+    </div>
+  </div>
+</article>

@@ -19,7 +19,29 @@
 
   <div class="grid gap-6 lg:grid-cols-2">
     <app-upcoming class="block" />
-  </div>
 
-  <!-- Тук после: карта -->
+    <section class="rounded-2xl bg-white p-4 shadow-sm">
+      <h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-ink">
+        <i class="bi bi-map text-xl"></i>
+        Trip map
+        <a
+          [routerLink]="['/dashboard', tripId(), 'map']"
+          class="ml-auto text-sm font-normal text-primary transition-transform hover:scale-105"
+        >
+          Open map <i class="bi bi-arrow-right"></i>
+        </a>
+      </h2>
+
+      <div class="relative h-72">
+        <app-trip-map [points]="points()" [center]="mapCenter()" [interactive]="false" />
+
+        <!-- Прозрачен линк върху картата, за да се отваря цялата страница при клик -->
+        <a
+          [routerLink]="['/dashboard', tripId(), 'map']"
+          aria-label="Open the full map"
+          class="absolute inset-0 z-1100 rounded-2xl"
+        ></a>
+      </div>
+    </section>
+  </div>
 </article>

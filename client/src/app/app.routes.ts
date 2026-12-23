@@ -13,6 +13,7 @@ import { Activities } from './pages/dashboard/activities/activities';
 import { Budget } from './pages/dashboard/budget/budget';
 import { Notes } from './pages/dashboard/notes/notes';
 import { Checklist } from './pages/dashboard/checklist/checklist';
+import { MapPage } from './pages/dashboard/map-page/map-page';
 
 export const routes: Routes = [
   { path: '', component: Landing, pathMatch: 'full' },
@@ -35,6 +36,7 @@ export const routes: Routes = [
           { path: 'budget', component: Budget, data: { title: 'Budget' } },
           { path: 'notes', component: Notes, data: { title: 'Notes' } },
           { path: 'checklist', component: Checklist, data: { title: 'Checklist' } },
+          { path: 'map', component: MapPage, data: { title: 'Map' } },
         ],
       },
     ],

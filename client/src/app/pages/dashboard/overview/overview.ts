@@ -9,13 +9,16 @@ import { NotesStore } from '../../../services/notes-store';
 import { BudgetStore } from '../../../services/budget-store';
 import { Forecast } from '../../../components/forecast/forecast';
 import { Upcoming } from '../../../components/upcoming/upcoming';
+import { TripMap } from '../../../components/trip-map/trip-map';
+import { MapPoints } from '../../../services/map-points';
+import { RouterLink } from '@angular/router';
 
 // 1234.5 -> '1,234.50'
 const money = (value: number) =>
   value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 @Component({
-  imports: [StatCard, Forecast, Upcoming],
+  imports: [StatCard, Forecast, Upcoming, TripMap, RouterLink],
   selector: 'app-overview',
   templateUrl: './overview.html',
 })
@@ -27,6 +30,13 @@ export class Overview {
   private readonly activities = inject(ActivityStore);
   private readonly notes = inject(NotesStore);
   private readonly budget = inject(BudgetStore);
+
+  readonly points = inject(MapPoints).all;
+
+  readonly mapCenter = computed<[number, number] | null>(() => {
+    const trip = this.trip();
+    return trip && trip.lat != null && trip.lng != null ? [trip.lat, trip.lng] : null;
+  });
 
   private readonly trip = computed(() =>
     this.store.trips().find((t) => t.id === Number(this.tripId())),

@@ -21,7 +21,9 @@ export interface Activity {
   startTime: string | null; // 'HH:MM'
   endTime: string | null;
   location: string | null;
+  lat: number | null;
+  lng: number | null;
 }
 
 // какво се праща към сървъра (без id)
-export type ActivityInput = Omit<Activity, 'id'>;
+export type ActivityInput = Omit<Activity, 'id' | 'lat' | 'lng'>;

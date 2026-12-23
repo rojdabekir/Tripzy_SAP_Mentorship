@@ -103,6 +103,8 @@ export interface Reservation {
   startsAt: string; // 'YYYY-MM-DDTHH:MM'
   endsAt: string | null;
   location: string | null;
+  lat: number | null;
+  lng: number | null;
   fromPlace: string | null;
   toPlace: string | null;
   transportType: TransportType | null;
@@ -117,7 +119,7 @@ export interface ReservationTicket {
 }
 
 // какво се праща към сървъра (без id и снимките)
-export type ReservationInput = Omit<Reservation, 'id' | 'tickets'>;
+export type ReservationInput = Omit<Reservation, 'id' | 'tickets' | 'lat' | 'lng'>;
 
 // ВАЖНО: трябва да съвпада с TICKET_CATEGORIES в server/src/routes/reservations.ts
 export const TICKET_CATEGORIES: ReservationCategory[] = ['transport', 'event'];

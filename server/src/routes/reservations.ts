@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, promises as fsp } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import multer from "multer";
+import { resolvePoint } from "../services/geocoder";
 
 interface TripParams {
   tripId: string;
@@ -40,7 +41,7 @@ const router = Router({ mergeParams: true });
 const FIELDS = `id, category, title,
   to_char(starts_at, 'YYYY-MM-DD"T"HH24:MI') AS "startsAt",
   to_char(ends_at, 'YYYY-MM-DD"T"HH24:MI') AS "endsAt",
-  location,
+  location, lat, lng,
   from_place AS "fromPlace",
   to_place AS "toPlace",
   transport_type AS "transportType",
@@ -274,7 +275,7 @@ router.use(requireAuth, async (req, res, next) => {
     }
 
     const { rows } = await pool.query(
-      `SELECT start_date AS "startDate", end_date AS "endDate"
+      `SELECT start_date AS "startDate", end_date AS "endDate", city, country, lat, lng
        FROM trips WHERE id = $1 AND user_id = $2`,
       [tripId, req.user!.userId],
     );
@@ -314,13 +315,20 @@ router.post<TripParams>("/", async (req, res) => {
       return res.status(400).json({ message: parsed });
     }
 
+    const point = await resolvePoint(parsed.location, null, res.locals.trip);
+
     const { rows } = await pool.query(
       `INSERT INTO reservations
          (trip_id, category, title, starts_at, ends_at, location,
-          from_place, to_place, transport_type, meal_type)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+          from_place, to_place, transport_type, meal_type, lat, lng)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        RETURNING ${FIELDS}`,
-      [Number(req.params.tripId), ...toColumns(parsed)],
+      [
+        Number(req.params.tripId),
+        ...toColumns(parsed),
+        point?.lat ?? null,
+        point?.lng ?? null,
+      ],
     );
     return res.status(201).json(rows[0]);
   } catch (error) {
@@ -345,6 +353,20 @@ router.patch<ReservationParams>("/:reservationId", async (req, res) => {
 
     const tripId = Number(req.params.tripId);
 
+    const { rows: current } = await pool.query(
+      `SELECT location, lat, lng FROM reservations WHERE id = $1 AND trip_id = $2`,
+      [reservationId, tripId],
+    );
+    if (current.length === 0) {
+      return res.sendStatus(404);
+    }
+
+    const point = await resolvePoint(
+      parsed.location,
+      current[0],
+      res.locals.trip,
+    );
+
     // ако новата категория не позволява снимки, ги махаме (и редовете, и файловете)
     let removedFiles: string[] = [];
     if (!TICKET_CATEGORIES.includes(parsed.category)) {
@@ -360,10 +382,17 @@ router.patch<ReservationParams>("/:reservationId", async (req, res) => {
     const { rows } = await pool.query(
       `UPDATE reservations
        SET category = $1, title = $2, starts_at = $3, ends_at = $4, location = $5,
-           from_place = $6, to_place = $7, transport_type = $8, meal_type = $9
-       WHERE id = $10 AND trip_id = $11
+           from_place = $6, to_place = $7, transport_type = $8, meal_type = $9,
+           lat = $10, lng = $11
+       WHERE id = $12 AND trip_id = $13
        RETURNING ${FIELDS}`,
-      [...toColumns(parsed), reservationId, tripId],
+      [
+        ...toColumns(parsed),
+        point?.lat ?? null,
+        point?.lng ?? null,
+        reservationId,
+        tripId,
+      ],
     );
 
     if (rows.length === 0) {

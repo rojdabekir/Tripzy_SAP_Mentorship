@@ -105,12 +105,15 @@ CREATE TABLE reservations (
 	starts_at TIMESTAMP NOT NULL,
 	ends_at TIMESTAMP,
 	location TEXT,
+	lat DOUBLE PRECISION CHECK (lat BETWEEN -90 AND 90),
+	lng DOUBLE PRECISION CHECK (lng BETWEEN -180 AND 180),
 	from_place TEXT,
 	to_place TEXT,
 	transport_type TEXT
 		CHECK (transport_type IN ('plane','train','bus','car','ship')),
 	meal_type TEXT
 		CHECK (meal_type IN ('breakfast','brunch','lunch','dinner')),
+	
 
 	CONSTRAINT reservations_required_fields CHECK (
 		CASE category

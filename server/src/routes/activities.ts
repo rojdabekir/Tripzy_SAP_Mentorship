@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { pool } from "../db";
 import { requireAuth } from "../middleware/auth";
+import { resolvePoint } from "../services/geocoder";
 
 interface TripParams {
   tripId: string;
@@ -25,7 +26,7 @@ const router = Router({ mergeParams: true });
 const FIELDS = `id, title, category, date,
   to_char(start_time, 'HH24:MI') AS "startTime",
   to_char(end_time, 'HH24:MI') AS "endTime",
-  location`;
+  location, lat, lng`;
 
 const CATEGORIES = [
   "sightseeing",
@@ -106,7 +107,7 @@ router.use(requireAuth, async (req, res, next) => {
     }
 
     const { rows } = await pool.query(
-      `SELECT start_date AS "startDate", end_date AS "endDate"
+      `SELECT start_date AS "startDate", end_date AS "endDate", city, country, lat, lng
        FROM trips WHERE id = $1 AND user_id = $2`,
       [tripId, req.user!.userId],
     );
@@ -146,9 +147,12 @@ router.post<TripParams>("/", async (req, res) => {
       return res.status(400).json({ message: parsed });
     }
 
+    const point = await resolvePoint(parsed.location, null, res.locals.trip);
+
     const { rows } = await pool.query(
-      `INSERT INTO activities (trip_id, title, category, date, start_time, end_time, location)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO activities
+         (trip_id, title, category, date, start_time, end_time, location, lat, lng)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING ${FIELDS}`,
       [
         Number(req.params.tripId),
@@ -158,6 +162,8 @@ router.post<TripParams>("/", async (req, res) => {
         parsed.startTime,
         parsed.endTime,
         parsed.location,
+        point?.lat ?? null,
+        point?.lng ?? null,
       ],
     );
     return res.status(201).json(rows[0]);
@@ -181,11 +187,28 @@ router.patch<ActivityParams>("/:activityId", async (req, res) => {
       return res.status(400).json({ message: parsed });
     }
 
+    const tripId = Number(req.params.tripId);
+
+    const { rows: current } = await pool.query(
+      `SELECT location, lat, lng FROM activities WHERE id = $1 AND trip_id = $2`,
+      [activityId, tripId],
+    );
+    if (current.length === 0) {
+      return res.sendStatus(404);
+    }
+
+    const point = await resolvePoint(
+      parsed.location,
+      current[0],
+      res.locals.trip,
+    );
+
     const { rows } = await pool.query(
       `UPDATE activities
        SET title = $1, category = $2, date = $3,
-           start_time = $4, end_time = $5, location = $6
-       WHERE id = $7 AND trip_id = $8
+           start_time = $4, end_time = $5, location = $6,
+           lat = $7, lng = $8
+       WHERE id = $9 AND trip_id = $10
        RETURNING ${FIELDS}`,
       [
         parsed.title,
@@ -194,8 +217,10 @@ router.patch<ActivityParams>("/:activityId", async (req, res) => {
         parsed.startTime,
         parsed.endTime,
         parsed.location,
+        point?.lat ?? null,
+        point?.lng ?? null,
         activityId,
-        Number(req.params.tripId),
+        tripId,
       ],
     );
 

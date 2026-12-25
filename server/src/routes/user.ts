@@ -212,7 +212,6 @@ router.patch("/password", requireAuth, async (req, res) => {
       rows[0].password_hash,
     );
     if (!matches) {
-      // 400, а не 401, за да не се чете като изтекла сесия
       return res.status(400).json({
         field: "currentPassword",
         message: "The current password is incorrect.",

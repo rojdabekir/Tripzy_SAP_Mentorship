@@ -44,4 +44,29 @@ export class UserStore {
   clear() {
     this.state.set(null);
   }
+
+  private getAuthHeaders(): HttpHeaders {
+    const token = sessionStorage.getItem('token');
+    return new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {});
+  }
+
+  async update(data: User): Promise<void> {
+    const updated = await firstValueFrom(
+      this.http.patch<User>(`${API_URL}/user/me`, data, {
+        headers: this.getAuthHeaders(),
+      }),
+    );
+
+    this.state.set(updated);
+  }
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await firstValueFrom(
+      this.http.patch<void>(
+        `${API_URL}/user/password`,
+        { currentPassword, newPassword },
+        { headers: this.getAuthHeaders() },
+      ),
+    );
+  }
 }

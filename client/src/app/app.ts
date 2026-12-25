@@ -6,9 +6,11 @@ import { CreateTripForm } from './components/create-trip-form/create-trip-form';
 import { CreateTripModalService } from './services/create-trip-modal.service';
 import { TripStore } from './services/trip-store';
 import { CreateTripFormSubmission } from './components/create-trip-form/create-trip-form';
+import { EditProfileForm } from './components/edit-profile-form/edit-profile-form';
+import { EditProfileModalService } from './services/edit-profile-modal.service';
 
 @Component({
-  imports: [RouterOutlet, LoginForm, CreateTripForm],
+  imports: [RouterOutlet, LoginForm, CreateTripForm, EditProfileForm],
   selector: 'app-root',
   templateUrl: './app.html',
 })
@@ -20,11 +22,13 @@ export class App {
   onEscape() {
     this.authModal.close();
     this.closeCreateTrip();
+    this.editProfileModal.close();
   }
 
   readonly tripStore = inject(TripStore);
   readonly createTripError = signal('');
   readonly createTripErrorField = signal<'city' | 'country' | ''>('');
+  readonly editProfileModal = inject(EditProfileModalService);
 
   async onCreateTrip(submission: CreateTripFormSubmission) {
     this.clearCreateTripError();

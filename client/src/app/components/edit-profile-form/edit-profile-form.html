@@ -1,0 +1,216 @@
+<div class="flex flex-col gap-6">
+  <div>
+    <h2 class="text-2xl font-bold text-gray-900">Edit profile</h2>
+    <p class="mt-1 text-sm text-gray-500">Choose an avatar and update your details.</p>
+  </div>
+
+  <!-- Профил -->
+  <form (submit)="save($event)" novalidate class="flex flex-col gap-5">
+    <div>
+      <p class="mb-2 text-sm font-medium text-gray-700">Avatar</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        @for (item of avatars; track item.path) {
+          <button
+            type="button"
+            class="rounded-full p-1 transition-transform hover:scale-105"
+            [class]="avatar() === item.path ? 'ring-4 ring-primary' : 'ring-2 ring-transparent'"
+            [attr.aria-label]="item.label"
+            [attr.aria-pressed]="avatar() === item.path"
+            (click)="avatar.set(item.path)"
+          >
+            <img [src]="item.path" [alt]="item.label" class="size-16 rounded-full object-cover" />
+          </button>
+        }
+      </div>
+      @if (errors()['avatar']) {
+        <p class="mt-2 text-center text-sm text-red-600" role="alert">{{ errors()['avatar'] }}</p>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div>
+        <label for="firstName" class="mb-2 block text-sm font-medium text-gray-700"
+          >First name</label
+        >
+        <input
+          id="firstName"
+          name="firstName"
+          type="text"
+          maxlength="50"
+          autocomplete="given-name"
+          [(ngModel)]="firstName"
+          [class]="inputClass(errors(), 'firstName')"
+        />
+        @if (errors()['firstName']) {
+          <p class="mt-1 text-sm text-red-600" role="alert">{{ errors()['firstName'] }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="lastName" class="mb-2 block text-sm font-medium text-gray-700">Last name</label>
+        <input
+          id="lastName"
+          name="lastName"
+          type="text"
+          maxlength="50"
+          autocomplete="family-name"
+          [(ngModel)]="lastName"
+          [class]="inputClass(errors(), 'lastName')"
+        />
+        @if (errors()['lastName']) {
+          <p class="mt-1 text-sm text-red-600" role="alert">{{ errors()['lastName'] }}</p>
+        }
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for="email" class="mb-2 block text-sm font-medium text-gray-700">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          [(ngModel)]="email"
+          [class]="inputClass(errors(), 'email')"
+        />
+        @if (errors()['email']) {
+          <p class="mt-1 text-sm text-red-600" role="alert">{{ errors()['email'] }}</p>
+        }
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for="bio" class="mb-2 block text-sm font-medium text-gray-700">
+          Bio
+          <span class="font-normal text-gray-400">({{ bio().length }}/160)</span>
+        </label>
+        <textarea
+          id="bio"
+          name="bio"
+          rows="2"
+          maxlength="160"
+          placeholder="Tell us a little about yourself"
+          [(ngModel)]="bio"
+          [class]="inputClass(errors(), 'bio')"
+        ></textarea>
+        @if (errors()['bio']) {
+          <p class="mt-1 text-sm text-red-600" role="alert">{{ errors()['bio'] }}</p>
+        }
+      </div>
+    </div>
+
+    @if (errors()['form']) {
+      <p class="text-sm text-red-600" role="alert">{{ errors()['form'] }}</p>
+    }
+
+    <div class="flex justify-end gap-3">
+      <button
+        type="button"
+        (click)="closed.emit()"
+        class="rounded-lg border border-gray-300 px-5 py-3 font-medium text-gray-700 transition hover:bg-gray-50"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        [disabled]="saving()"
+        class="rounded-lg bg-cyan-600 px-5 py-3 font-semibold text-white transition hover:bg-cyan-700 disabled:opacity-60"
+      >
+        {{ saving() ? 'Saving…' : 'Save changes' }}
+      </button>
+    </div>
+  </form>
+
+  <!-- Парола -->
+  <div class="border-t border-gray-200 pt-4">
+    <button
+      type="button"
+      class="flex w-full items-center justify-between text-left font-semibold text-gray-900"
+      [attr.aria-expanded]="showPassword()"
+      (click)="showPassword.set(!showPassword())"
+    >
+      Change password
+      <i class="bi" [class]="showPassword() ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+    </button>
+
+    @if (showPassword()) {
+      <form (submit)="changePassword($event)" novalidate class="mt-4 flex flex-col gap-4">
+        <div>
+          <label for="currentPassword" class="mb-2 block text-sm font-medium text-gray-700">
+            Current password
+          </label>
+          <input
+            id="currentPassword"
+            name="currentPassword"
+            type="password"
+            autocomplete="current-password"
+            [(ngModel)]="currentPassword"
+            [class]="inputClass(passwordErrors(), 'currentPassword')"
+          />
+          @if (passwordErrors()['currentPassword']) {
+            <p class="mt-1 text-sm text-red-600" role="alert">
+              {{ passwordErrors()['currentPassword'] }}
+            </p>
+          }
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="newPassword" class="mb-2 block text-sm font-medium text-gray-700">
+              New password
+            </label>
+            <input
+              id="newPassword"
+              name="newPassword"
+              type="password"
+              autocomplete="new-password"
+              [(ngModel)]="newPassword"
+              [class]="inputClass(passwordErrors(), 'newPassword')"
+            />
+            @if (passwordErrors()['newPassword']) {
+              <p class="mt-1 text-sm text-red-600" role="alert">
+                {{ passwordErrors()['newPassword'] }}
+              </p>
+            }
+          </div>
+
+          <div>
+            <label for="confirmPassword" class="mb-2 block text-sm font-medium text-gray-700">
+              Repeat new password
+            </label>
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              autocomplete="new-password"
+              [(ngModel)]="confirmPassword"
+              [class]="inputClass(passwordErrors(), 'confirmPassword')"
+            />
+            @if (passwordErrors()['confirmPassword']) {
+              <p class="mt-1 text-sm text-red-600" role="alert">
+                {{ passwordErrors()['confirmPassword'] }}
+              </p>
+            }
+          </div>
+        </div>
+
+        @if (passwordErrors()['form']) {
+          <p class="text-sm text-red-600" role="alert">{{ passwordErrors()['form'] }}</p>
+        }
+        @if (passwordChanged()) {
+          <p class="text-sm font-semibold text-green-600" role="status">
+            Your password has been changed.
+          </p>
+        }
+
+        <div class="flex justify-end">
+          <button
+            type="submit"
+            [disabled]="passwordSaving()"
+            class="rounded-lg bg-cyan-600 px-5 py-3 font-semibold text-white transition hover:bg-cyan-700 disabled:opacity-60"
+          >
+            {{ passwordSaving() ? 'Updating…' : 'Update password' }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

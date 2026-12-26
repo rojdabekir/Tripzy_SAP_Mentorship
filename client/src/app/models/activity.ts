@@ -1,4 +1,5 @@
-export type ActivityCategory = 'sightseeing' | 'museum' | 'hiking' | 'beach' | 'shopping' | 'other';
+export type ActivityCategory =
+  'sightseeing' | 'museum' | 'hiking' | 'beach' | 'shopping' | 'food' | 'other';
 
 // стойностите трябва да съвпадат с CHECK в базата и CATEGORIES в рутера
 export const ACTIVITY_CATEGORIES: Record<ActivityCategory, { label: string; icon: string }> = {
@@ -7,6 +8,7 @@ export const ACTIVITY_CATEGORIES: Record<ActivityCategory, { label: string; icon
   hiking: { label: 'Hiking', icon: 'bi-signpost-split' },
   beach: { label: 'Beach', icon: 'bi-umbrella' },
   shopping: { label: 'Shopping', icon: 'bi-bag' },
+  food: { label: 'Food', icon: 'bi-fork-knife' },
   other: { label: 'Other', icon: 'bi-three-dots' },
 };
 

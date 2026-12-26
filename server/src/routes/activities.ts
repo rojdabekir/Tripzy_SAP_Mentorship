@@ -34,6 +34,7 @@ const CATEGORIES = [
   "hiking",
   "beach",
   "shopping",
+  "food",
   "other",
 ];
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;

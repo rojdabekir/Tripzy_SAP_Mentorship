@@ -83,7 +83,7 @@ CREATE TABLE activities (
 	trip_id INT NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
 	title TEXT NOT NULL CHECK (char_length(title) <= 120),
 	category TEXT NOT NULL DEFAULT 'other'
-		CHECK (category IN ('sightseeing','museum','hiking','beach','shopping','other')),
+		CHECK (category IN ('sightseeing','museum','hiking','beach','shopping','food','other')),
 	date DATE NOT NULL,
 	start_time TIME,
 	end_time TIME,

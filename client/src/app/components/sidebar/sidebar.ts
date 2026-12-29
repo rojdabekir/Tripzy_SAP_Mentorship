@@ -1,5 +1,6 @@
-import { Component, input, output } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, input, output } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -7,6 +8,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './sidebar.html',
 })
 export class Sidebar {
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
   open = input(false);
   navigated = output<void>();
 
@@ -17,4 +20,10 @@ export class Sidebar {
     { label: 'My trips', path: '/my-trips', icon: 'bi-luggage-fill' },
     { label: 'Favourites', path: '/favourites', icon: 'bi-heart' },
   ];
+
+  logout() {
+    this.authService.logout();
+    this.navigated.emit();
+    this.router.navigate(['/']);
+  }
 }
